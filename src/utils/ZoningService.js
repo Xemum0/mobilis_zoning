@@ -2,9 +2,7 @@ import * as tf from "@tensorflow/tfjs";
 
 class ZoningService {
   constructor(salesPoints, numZones) {
-    // Normalize and validate input points
     this.salesPoints = salesPoints.filter((p) => {
-      // Handle both lowercase and uppercase property names
       const lat = parseFloat(p.latitude );
       const lng = parseFloat(p.longitude);
       return p && !isNaN(lat) && !isNaN(lng);

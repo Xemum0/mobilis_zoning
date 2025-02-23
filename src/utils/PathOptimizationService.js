@@ -26,9 +26,8 @@ class PathOptimizationService {
           point !== null &&
           point.latitude >= 18.96 &&
           point.latitude <= 37.09 &&
-          point.longitude >= -4.67 &&  
-          point.longitude <= 10.99     
-
+          point.longitude >= -4.67 &&
+          point.longitude <= 10.99
       );
 
     if (this.points.length === 0) {
@@ -39,7 +38,7 @@ class PathOptimizationService {
   }
 
   calculateDistance(lat1, lon1, lat2, lon2) {
-    const R = 6371; // Earth's radius in km
+    const R = 6371;
     const dLat = this.toRad(lat2 - lat1);
     const dLon = this.toRad(lon2 - lon1);
     const a =
