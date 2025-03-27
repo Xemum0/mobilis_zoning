@@ -68,7 +68,7 @@ const ForgotPassword = () => {
                 <h3 className="text-sm font-medium text-green-800">E-mail envoyé</h3>
                 <div className="mt-2 text-sm text-green-700">
                   <p>
-                    Si un compte existe avec l'adresse {email}, vous recevrez un e-mail avec les instructions pour réinitialiser votre mot de passe.
+                    Si un compte existe avec l adresse {email}, vous recevrez un e-mail avec les instructions pour réinitialiser votre mot de passe.
                   </p>
                 </div>
                 <div className="mt-4">

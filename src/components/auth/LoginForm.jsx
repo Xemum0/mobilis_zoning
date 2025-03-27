@@ -54,7 +54,7 @@ const LoginForm = () => {
                 </svg>
               </div>
               <div className="ml-3">
-                <h3 className="text-sm font-medium text-red-800">Erreur d'authentification</h3>
+                <h3 className="text-sm font-medium text-red-800">Erreur d authentification</h3>
                 <div className="mt-2 text-sm text-red-700">
                   <p>{error}</p>
                 </div>
@@ -163,7 +163,7 @@ const LoginForm = () => {
 
         <div className="mt-6 text-center">
           <p className="text-sm text-gray-600">
-            Vous n'avez pas de compte?{' '}
+            Vous n avez pas de compte?{' '}
             <Link to="/auth/register" className="font-medium text-green-600 hover:text-green-500">
               Contactez votre administrateur
             </Link>
