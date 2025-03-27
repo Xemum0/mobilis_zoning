@@ -3,12 +3,14 @@ import { AuthContext } from '../../context/AuthContext';
 import StatCard from '../../components/dashboard/StatCard';
 import PerformanceChart from '../../components/dashboard/PerformanceChart';
 import ActivityFeed from '../../components/dashboard/ActivityFeed';
+import MapComponent from '../../components/maps/MapComponent';
 import { 
   UsersIcon, 
   LocationMarkerIcon, 
   ClockIcon, 
   TrendingUpIcon 
 } from '@heroicons/react/outline';
+import useRealtime from '../../hooks/useRealtime';
 
 const DashboardPage = () => {
   const { currentUser } = useContext(AuthContext);
@@ -20,98 +22,12 @@ const DashboardPage = () => {
     averageVisitTime: 0,
     totalZones: 0,
     prospectionRate: 0
-  }
-
-  return (
-    <div>
-      <h1 className="text-2xl font-semibold text-gray-900">Tableau de bord</h1>
-      <p className="mt-1 text-sm text-gray-500">
-        Bienvenue, {currentUser?.name || 'Utilisateur'} - Aperçu de l'activité des commerciaux itinérants
-      </p>
-
-      {/* Stats overview */}
-      <div className="grid grid-cols-1 gap-5 mt-6 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard 
-          title="Commerciaux Actifs" 
-          value={stats.activeCVIs} 
-          total={stats.totalCVIs}
-          icon={UsersIcon} 
-          color="blue"
-          trend={5}
-        />
-        <StatCard 
-          title="Points de Vente Visités" 
-          value={stats.visitedToday} 
-          total={stats.totalSalesPoints}
-          icon={LocationMarkerIcon} 
-          color="green"
-          trend={12}
-        />
-        <StatCard 
-          title="Durée Moyenne Visite" 
-          value={`${stats.averageVisitTime} min`}
-          icon={ClockIcon} 
-          color="purple"
-          trend={-2}
-        />
-        <StatCard 
-          title="Taux de Prospection" 
-          value={`${stats.prospectionRate}%`}
-          icon={TrendingUpIcon} 
-          color="yellow"
-          trend={8}
-        />
-      </div>
-
-      {/* Charts and activity section */}
-      <div className="grid grid-cols-1 gap-6 mt-8 lg:grid-cols-3">
-        {/* Performance chart */}
-        <div className="bg-white rounded-lg shadow lg:col-span-2">
-          <div className="px-4 py-5 border-b border-gray-200 sm:px-6">
-            <h3 className="text-lg font-medium leading-6 text-gray-900">Performance des Visites</h3>
-          </div>
-          <div className="p-4">
-            <PerformanceChart data={performanceData} />
-          </div>
-        </div>
-
-        {/* Recent activity feed */}
-        <div className="bg-white rounded-lg shadow">
-          <div className="px-4 py-5 border-b border-gray-200 sm:px-6">
-            <h3 className="text-lg font-medium leading-6 text-gray-900">Activité Récente</h3>
-          </div>
-          <div className="p-4">
-            <ActivityFeed activities={recentActivities} />
-          </div>
-        </div>
-      </div>
-
-      {/* Map preview section */}
-      <div className="mt-8 bg-white rounded-lg shadow">
-        <div className="px-4 py-5 border-b border-gray-200 sm:px-6">
-          <h3 className="text-lg font-medium leading-6 text-gray-900">Aperçu de la Carte</h3>
-        </div>
-        <div className="p-4">
-          <div className="bg-gray-100 rounded-lg h-80 flex items-center justify-center">
-            <p className="text-gray-500">Carte en temps réel des commerciaux itinérants</p>
-            {/* In a real application, you would include a simplified map component here */}
-          </div>
-          <div className="mt-4 text-right">
-            <a 
-              href="/map" 
-              className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-green-600 border border-transparent rounded-md shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-            >
-              Voir la carte complète
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  );;
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [performanceData, setPerformanceData] = useState([]);
   const [recentActivities, setRecentActivities] = useState([]);
+  const { cviLocations } = useRealtime();
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -216,4 +132,124 @@ const DashboardPage = () => {
       </div>
     );
   }
-  
+
+  // Sample zone data for map preview
+  const sampleZones = [
+    {
+      id: 1,
+      label: 'Zone 1',
+      color: '#34D399',
+      manager: 'Ahmed Boumlik',
+      points: [
+        { latitude: 36.7762, longitude: 3.0541 },
+        { latitude: 36.7222, longitude: 3.1816 },
+        { latitude: 36.8, longitude: 2.9 },
+        { latitude: 36.76, longitude: 3.05 }
+      ]
+    },
+    {
+      id: 2,
+      label: 'Zone 2',
+      color: '#60A5FA',
+      manager: 'Karim Benzarti',
+      points: [
+        { latitude: 36.72, longitude: 3.09 },
+        { latitude: 36.7, longitude: 3.2 },
+        { latitude: 36.65, longitude: 3.15 },
+        { latitude: 36.68, longitude: 3.05 }
+      ]
+    }
+  ];
+
+  return (
+    <div className="p-4">
+      <h1 className="text-2xl font-semibold text-gray-900">Tableau de bord</h1>
+      <p className="mt-1 text-sm text-gray-500">
+        Bienvenue, {currentUser?.name || 'Utilisateur'} - Aperçu de l'activité des commerciaux itinérants
+      </p>
+
+      {/* Stats overview */}
+      <div className="grid grid-cols-1 gap-5 mt-6 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard 
+          title="Commerciaux Actifs" 
+          value={stats.activeCVIs} 
+          total={stats.totalCVIs}
+          icon={UsersIcon} 
+          color="blue"
+          trend={5}
+        />
+        <StatCard 
+          title="Points de Vente Visités" 
+          value={stats.visitedToday} 
+          total={stats.totalSalesPoints}
+          icon={LocationMarkerIcon} 
+          color="green"
+          trend={12}
+        />
+        <StatCard 
+          title="Durée Moyenne Visite" 
+          value={`${stats.averageVisitTime} min`}
+          icon={ClockIcon} 
+          color="purple"
+          trend={-2}
+        />
+        <StatCard 
+          title="Taux de Prospection" 
+          value={`${stats.prospectionRate}%`}
+          icon={TrendingUpIcon} 
+          color="yellow"
+          trend={8}
+        />
+      </div>
+
+      {/* Charts and activity section */}
+      <div className="grid grid-cols-1 gap-6 mt-8 lg:grid-cols-3">
+        {/* Performance chart */}
+        <div className="bg-white rounded-lg shadow lg:col-span-2">
+          <div className="px-4 py-5 border-b border-gray-200 sm:px-6">
+            <h3 className="text-lg font-medium leading-6 text-gray-900">Performance des Visites</h3>
+          </div>
+          <div className="p-4">
+            <PerformanceChart data={performanceData} />
+          </div>
+        </div>
+
+        {/* Recent activity feed */}
+        <div className="bg-white rounded-lg shadow">
+          <div className="px-4 py-5 border-b border-gray-200 sm:px-6">
+            <h3 className="text-lg font-medium leading-6 text-gray-900">Activité Récente</h3>
+          </div>
+          <div className="p-4">
+            <ActivityFeed activities={recentActivities} />
+          </div>
+        </div>
+      </div>
+
+      {/* Map preview section */}
+      <div className="mt-8 bg-white rounded-lg shadow">
+        <div className="px-4 py-5 border-b border-gray-200 sm:px-6">
+          <h3 className="text-lg font-medium leading-6 text-gray-900">Aperçu de la Carte</h3>
+        </div>
+        <div className="p-4">
+          <div className="h-80">
+            <MapComponent 
+              salesPoints={[]} 
+              zones={sampleZones} 
+              paths={[]}
+            />
+          </div>
+          <div className="mt-4 text-right">
+            <a 
+              href="/map" 
+              className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-green-600 border border-transparent rounded-md shadow-sm hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+            >
+              Voir la carte complète
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default DashboardPage;
