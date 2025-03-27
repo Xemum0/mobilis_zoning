@@ -1,6 +1,10 @@
-import { Fragment, useContext } from "react";
+import { Fragment, useContext, useState } from "react";
 import { Dialog, Transition } from "@headlessui/react";
-import { XMarkIcon } from "@heroicons/react/24/outline";
+import {
+  XMarkIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "@heroicons/react/24/outline";
 import { Link, useLocation } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import {
@@ -18,7 +22,7 @@ function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
 }
 
-const Sidebar = ({ open, setOpen }) => {
+const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
   const location = useLocation();
   const { isAdmin, isManager, isSupervisor } = useContext(AuthContext);
 
@@ -91,7 +95,7 @@ const Sidebar = ({ open, setOpen }) => {
       <Transition.Root show={open} as={Fragment}>
         <Dialog
           as="div"
-          className="fixed inset-0 z-40 flex md:hidden"
+          className="fixed inset-0 z-50 flex md:hidden"
           onClose={setOpen}
         >
           <Transition.Child
@@ -144,6 +148,9 @@ const Sidebar = ({ open, setOpen }) => {
                   src="/ATM_Mobilis.svg.png"
                   alt="ATM Mobilis"
                 />
+                <span className="ml-2 text-xl font-semibold text-green-600">
+                  Mobilis
+                </span>
               </div>
               <div className="flex-1 h-0 mt-5 overflow-y-auto">
                 <nav className="px-2 space-y-1">
@@ -182,18 +189,31 @@ const Sidebar = ({ open, setOpen }) => {
       </Transition.Root>
 
       {/* Desktop sidebar */}
-      <div className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0">
+      <div
+        className={classNames(
+          "hidden md:flex md:flex-col md:fixed md:inset-y-0 z-30 transition-all duration-300 ease-in-out",
+          collapsed ? "md:w-16" : "md:w-64"
+        )}
+      >
         <div className="flex flex-col flex-grow pt-5 overflow-y-auto bg-white border-r border-gray-200">
-          <div className="flex items-center flex-shrink-0 px-4">
+          <div
+            className={classNames(
+              "flex items-center flex-shrink-0 px-4",
+              collapsed ? "justify-center" : ""
+            )}
+          >
             <img
               className="w-auto h-8"
               src="/ATM_Mobilis.svg.png"
               alt="ATM Mobilis"
             />
-            <span className="ml-2 text-xl font-semibold text-green-600">
-              Mobilis
-            </span>
+            {!collapsed && (
+              <span className="ml-2 text-xl font-semibold text-green-600">
+                Mobilis
+              </span>
+            )}
           </div>
+
           <div className="flex flex-col flex-grow mt-5">
             <nav className="flex-1 px-2 pb-4 space-y-1">
               {filteredNavigation.map((item) => (
@@ -204,22 +224,48 @@ const Sidebar = ({ open, setOpen }) => {
                     item.current
                       ? "bg-gray-100 text-gray-900"
                       : "text-gray-600 hover:bg-gray-50 hover:text-gray-900",
-                    "group flex items-center px-2 py-2 text-sm font-medium rounded-md"
+                    "group flex items-center px-2 py-2 text-sm font-medium rounded-md",
+                    collapsed ? "justify-center" : ""
                   )}
+                  title={collapsed ? item.name : ""}
                 >
                   <item.icon
                     className={classNames(
                       item.current
                         ? "text-green-500"
                         : "text-gray-400 group-hover:text-gray-500",
-                      "mr-3 flex-shrink-0 h-6 w-6"
+                      "flex-shrink-0 h-6 w-6",
+                      collapsed ? "" : "mr-3"
                     )}
                     aria-hidden="true"
                   />
-                  {item.name}
+                  {!collapsed && <span>{item.name}</span>}
                 </Link>
               ))}
             </nav>
+          </div>
+
+          {/* Collapse button */}
+          <div className="flex-shrink-0 p-2 border-t border-gray-200">
+            <button
+              onClick={() => setCollapsed(!collapsed)}
+              className={classNames(
+                "w-full flex items-center p-2 text-sm font-medium text-gray-600 rounded-md hover:bg-gray-50 hover:text-gray-900",
+                collapsed ? "justify-center" : ""
+              )}
+            >
+              {collapsed ? (
+                <ChevronRightIcon className="h-5 w-5" aria-hidden="true" />
+              ) : (
+                <>
+                  <ChevronLeftIcon
+                    className="h-5 w-5 mr-2"
+                    aria-hidden="true"
+                  />
+                  <span>Réduire</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
       </div>
