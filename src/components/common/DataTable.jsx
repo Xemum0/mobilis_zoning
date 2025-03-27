@@ -5,9 +5,9 @@ import {
   ChevronRightIcon,
   ChevronDoubleLeftIcon,
   ChevronDoubleRightIcon,
-  SortAscendingIcon,
-  SortDescendingIcon
-} from '@heroicons/react/solid';
+  ArrowUpIcon,
+  ArrowDownIcon
+} from '@heroicons/react/24/solid';
 
 const DataTable = ({ 
   columns, 
@@ -180,8 +180,8 @@ const DataTable = ({
                     {column.header}
                     {column.sortable && sortConfig && sortConfig.key === column.key && (
                       sortConfig.direction === 'ascending' 
-                        ? <SortAscendingIcon className="h-4 w-4 ml-1" />
-                        : <SortDescendingIcon className="h-4 w-4 ml-1" />
+                        ? <ArrowUpIcon className="h-4 w-4 ml-1" />
+                        : <ArrowDownIcon className="h-4 w-4 ml-1" />
                     )}
                   </div>
                 </th>

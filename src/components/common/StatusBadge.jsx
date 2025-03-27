@@ -1,10 +1,9 @@
-import React from 'react';
 import {
   CheckCircleIcon,
   XCircleIcon,
   ClockIcon,
   ExclamationCircleIcon,
-} from '@heroicons/react/solid';
+} from '@heroicons/react/24/solid';
 
 /**
  * StatusBadge Component - Displays a status indicator with an icon and label

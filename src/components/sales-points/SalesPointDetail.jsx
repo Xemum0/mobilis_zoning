@@ -1,20 +1,19 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
-  LocationMarkerIcon,
+  MapPinIcon,
   PhoneIcon,
-  MailIcon,
-  OfficeBuildingIcon,
+  EnvelopeIcon,
+  BuildingOfficeIcon,
   UserIcon,
   IdentificationIcon,
   ClockIcon,
-  CalendarIcon,
   PencilIcon,
   TrashIcon,
   ChartBarIcon,
-  QrcodeIcon,
-} from "@heroicons/react/outline";
-import { StarIcon } from "@heroicons/react/solid";
+  QrCodeIcon,
+} from "@heroicons/react/24/outline"; // Added /24/
+import { StarIcon } from "@heroicons/react/24/solid"; // Added /24/
 
 const SalesPointDetail = ({ salesPoint, loading = false }) => {
   const [activeTab, setActiveTab] = useState("details");
@@ -121,7 +120,7 @@ const SalesPointDetail = ({ salesPoint, loading = false }) => {
               <dl className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <dt className="text-sm font-medium text-gray-500 flex items-center">
-                    <OfficeBuildingIcon className="h-5 w-5 mr-1 text-gray-400" />
+                    <BuildingOfficeIcon className="h-5 w-5 mr-1 text-gray-400" />
                     Nom du Point de Vente
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900">
@@ -131,7 +130,7 @@ const SalesPointDetail = ({ salesPoint, loading = false }) => {
 
                 <div className="sm:col-span-2">
                   <dt className="text-sm font-medium text-gray-500 flex items-center">
-                    <LocationMarkerIcon className="h-5 w-5 mr-1 text-gray-400" />
+                    <MapPinIcon className="h-5 w-5 mr-1 text-gray-400" />
                     Adresse
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900">
@@ -151,7 +150,7 @@ const SalesPointDetail = ({ salesPoint, loading = false }) => {
 
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500 flex items-center">
-                    <MailIcon className="h-5 w-5 mr-1 text-gray-400" />
+                    <EnvelopeIcon className="h-5 w-5 mr-1 text-gray-400" />
                     Email
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900">
@@ -311,7 +310,7 @@ const SalesPointDetail = ({ salesPoint, loading = false }) => {
                     onClick={() => setShowQRCode(!showQRCode)}
                     className="inline-flex items-center px-3 py-2 border border-gray-300 shadow-sm text-sm leading-4 font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                   >
-                    <QrcodeIcon className="-ml-0.5 mr-2 h-4 w-4" />
+                    <QrCodeIcon className="-ml-0.5 mr-2 h-4 w-4" />
                     {showQRCode ? "Masquer le QR Code" : "Afficher le QR Code"}
                   </button>
 
@@ -319,7 +318,7 @@ const SalesPointDetail = ({ salesPoint, loading = false }) => {
                     <div className="mt-4 bg-white p-4 border rounded-lg flex flex-col items-center">
                       <div className="bg-gray-200 h-32 w-32 flex items-center justify-center">
                         <div className="text-center">
-                          <QrcodeIcon className="h-20 w-20 text-gray-500 mx-auto" />
+                          <QrCodeIcon className="h-20 w-20 text-gray-500 mx-auto" />
                           <span className="text-xs text-gray-500">
                             PDV-{salesPoint.id}
                           </span>
@@ -449,7 +448,7 @@ const SalesPointDetail = ({ salesPoint, loading = false }) => {
 
             <div className="h-96 bg-gray-100 rounded-lg flex items-center justify-center mb-4">
               <div className="text-center">
-                <LocationMarkerIcon className="mx-auto h-12 w-12 text-gray-400" />
+                <MapPinIcon className="mx-auto h-12 w-12 text-gray-400" />
                 <p className="mt-1 text-sm text-gray-500">
                   Coordonnées: {salesPoint.latitude}, {salesPoint.longitude}
                 </p>

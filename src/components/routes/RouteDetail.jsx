@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import {
-  LocationMarkerIcon,
-  CalendarIcon,
+  MapPinIcon,
   UserIcon,
   ClockIcon,
   TruckIcon,
@@ -12,8 +11,8 @@ import {
   TrashIcon,
   PlayIcon,
   ArrowRightIcon,
-  DotsHorizontalIcon,
-} from "@heroicons/react/outline";
+  EllipsisHorizontalIcon,
+} from "@heroicons/react/24/outline";
 
 const RouteDetail = ({ route, loading }) => {
   const [activeTab, setActiveTab] = useState("details");
@@ -78,7 +77,7 @@ const RouteDetail = ({ route, loading }) => {
       default:
         return (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-            <DotsHorizontalIcon className="mr-1 h-3 w-3" />
+            <EllipsisHorizontalIcon className="mr-1 h-3 w-3" />
             {status}
           </span>
         );
@@ -180,7 +179,7 @@ const RouteDetail = ({ route, loading }) => {
 
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500 flex items-center">
-                    <LocationMarkerIcon className="h-5 w-5 mr-1 text-gray-400" />
+                    <MapPinIcon className="h-5 w-5 mr-1 text-gray-400" />
                     Points de vente
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900">
@@ -353,7 +352,7 @@ const RouteDetail = ({ route, loading }) => {
               </div>
             ) : (
               <div className="text-center bg-gray-50 py-8 rounded-lg">
-                <LocationMarkerIcon className="mx-auto h-12 w-12 text-gray-400" />
+                <MapPinIcon className="mx-auto h-12 w-12 text-gray-400" />
                 <h3 className="mt-2 text-sm font-medium text-gray-900">
                   Aucun point de vente
                 </h3>
@@ -372,7 +371,7 @@ const RouteDetail = ({ route, loading }) => {
             </h4>
             <div className="h-96 bg-gray-100 rounded-lg flex items-center justify-center">
               <div className="text-center">
-                <LocationMarkerIcon className="mx-auto h-12 w-12 text-gray-400" />
+                <MapPinIcon className="mx-auto h-12 w-12 text-gray-400" />
                 <p className="mt-1 text-sm text-gray-500">
                   Carte de l'itinéraire
                 </p>

@@ -5,15 +5,15 @@ import {
   TrashIcon,
   EyeIcon,
   PlusIcon,
-  FilterIcon,
-  RefreshIcon,
-  DownloadIcon,
-} from "@heroicons/react/outline";
+  FunnelIcon,
+  ArrowPathIcon,
+  ArrowDownTrayIcon
+} from "@heroicons/react/24/outline";
 import {
   CheckCircleIcon,
   XCircleIcon,
   ClockIcon,
-} from "@heroicons/react/solid";
+} from "@heroicons/react/24/solid";
 
 const CviList = () => {
   const [cvis, setCvis] = useState([]);
@@ -274,19 +274,19 @@ const CviList = () => {
                 className="inline-flex items-center p-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                 title="Plus de filtres"
               >
-                <FilterIcon className="h-5 w-5" />
+                <FunnelIcon className="h-5 w-5" />
               </button>
               <button
                 className="inline-flex items-center p-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                 title="Actualiser"
               >
-                <RefreshIcon className="h-5 w-5" />
+                <ArrowPathIcon className="h-5 w-5" />
               </button>
               <button
                 className="inline-flex items-center p-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                 title="Exporter"
               >
-                <DownloadIcon className="h-5 w-5" />
+                <ArrowDownTrayIcon className="h-5 w-5" />
               </button>
             </div>
           </div>

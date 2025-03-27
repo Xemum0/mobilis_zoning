@@ -2,13 +2,13 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { 
   UserIcon, 
-  MailIcon, 
+  EnvelopeIcon, 
   PhoneIcon, 
-  LocationMarkerIcon, 
+  MapPinIcon,
   ChartBarIcon,
   CalendarIcon,
   ClockIcon
-} from '@heroicons/react/outline';
+} from '@heroicons/react/24/outline';
 import StatusBadge from '../common/StatusBadge';
 import useApi from '../../hooks/useApi';
 import CviTracker from './CviTracker';
@@ -228,7 +228,7 @@ const CviDetail = () => {
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500 flex items-center">
-                    <MailIcon className="h-5 w-5 mr-1 text-gray-400" />
+                    <EnvelopeIcon className="h-5 w-5 mr-1 text-gray-400" />
                     Email
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900">{cvi.email}</dd>
@@ -242,7 +242,7 @@ const CviDetail = () => {
                 </div>
                 <div className="sm:col-span-1">
                   <dt className="text-sm font-medium text-gray-500 flex items-center">
-                    <LocationMarkerIcon className="h-5 w-5 mr-1 text-gray-400" />
+                    <MapPinIcon className="h-5 w-5 mr-1 text-gray-400" />
                     Zone Assignée
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900">{cvi.zone}</dd>
@@ -256,7 +256,7 @@ const CviDetail = () => {
                 </div>
                 <div className="sm:col-span-2">
                   <dt className="text-sm font-medium text-gray-500 flex items-center">
-                    <LocationMarkerIcon className="h-5 w-5 mr-1 text-gray-400" />
+                    <MapPinIcon className="h-5 w-5 mr-1 text-gray-400" />
                     Adresse
                   </dt>
                   <dd className="mt-1 text-sm text-gray-900">{cvi.address}</dd>
@@ -362,7 +362,7 @@ const CviDetail = () => {
               
               <div className="bg-white p-4 rounded-lg shadow-sm border border-gray-200">
                 <div className="flex items-center">
-                  <LocationMarkerIcon className="h-8 w-8 text-purple-500" />
+                  <MapPinIcon className="h-8 w-8 text-purple-500" />
                   <div className="ml-4">
                     <div className="text-sm font-medium text-gray-500">PDV Visités</div>
                     <div className="mt-1 text-2xl font-semibold text-gray-900">45</div>

@@ -2,18 +2,20 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import {
   UserIcon,
-  LocationMarkerIcon,
+  MapPinIcon,
   PhoneIcon,
-  MailIcon,
+  EnvelopeIcon,
   IdentificationIcon,
-  OfficeBuildingIcon,
+  BuildingOfficeIcon,
   CalendarIcon,
   ClockIcon,
-  CheckCircleIcon,
-  XCircleIcon,
   PencilIcon,
   TrashIcon,
-} from "@heroicons/react/outline";
+} from "@heroicons/react/24/outline";
+import {
+  CheckCircleIcon,         
+  XCircleIcon,
+} from "@heroicons/react/24/solid";
 import StatusBadge from "../common/StatusBadge";
 import useApi from "../../hooks/useApi";
 
@@ -472,7 +474,7 @@ const ProspectionDetail = () => {
                   <dl className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
                     <div className="sm:col-span-2">
                       <dt className="text-sm font-medium text-gray-500 flex items-center">
-                        <OfficeBuildingIcon className="h-5 w-5 mr-1 text-gray-400" />
+                        <BuildingOfficeIcon className="h-5 w-5 mr-1 text-gray-400" />
                         Nom du Point de Vente
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900">
@@ -482,7 +484,7 @@ const ProspectionDetail = () => {
 
                     <div className="sm:col-span-2">
                       <dt className="text-sm font-medium text-gray-500 flex items-center">
-                        <LocationMarkerIcon className="h-5 w-5 mr-1 text-gray-400" />
+                        <MapPinIcon className="h-5 w-5 mr-1 text-gray-400" />
                         Adresse
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900">
@@ -502,7 +504,7 @@ const ProspectionDetail = () => {
 
                     <div className="sm:col-span-1">
                       <dt className="text-sm font-medium text-gray-500 flex items-center">
-                        <MailIcon className="h-5 w-5 mr-1 text-gray-400" />
+                        <EnvelopeIcon className="h-5 w-5 mr-1 text-gray-400" />
                         Email
                       </dt>
                       <dd className="mt-1 text-sm text-gray-900">
@@ -718,7 +720,7 @@ const ProspectionDetail = () => {
                               />
                             )}
                             {item.action === "visit" && (
-                              <LocationMarkerIcon
+                              <MapPinIcon
                                 className="h-5 w-5 text-blue-600"
                                 aria-hidden="true"
                               />
@@ -771,7 +773,7 @@ const ProspectionDetail = () => {
             <div className="h-96 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
               {/* In a real app, you would use a map component here */}
               <div className="text-center p-4">
-                <LocationMarkerIcon className="h-12 w-12 text-green-500 mx-auto mb-4" />
+                <MapPinIcon className="h-12 w-12 text-green-500 mx-auto mb-4" />
                 <p className="text-gray-600">
                   Coordonnées GPS: {prospection.location.latitude},{" "}
                   {prospection.location.longitude}
@@ -826,7 +828,7 @@ const ProspectionDetail = () => {
             onClick={() => navigate(`/prospection/${id}/visit`)}
             className="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
           >
-            <LocationMarkerIcon className="-ml-0.5 mr-2 h-4 w-4" />
+            <MapPinIcon className="-ml-0.5 mr-2 h-4 w-4" />
             Planifier Visite
           </button>
         </div>

@@ -2,17 +2,17 @@ import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   PlusIcon,
-  FilterIcon,
-  RefreshIcon,
-  DownloadIcon,
-  SearchIcon,
-  SortAscendingIcon,
-  DotsVerticalIcon,
-  LocationMarkerIcon,
+  FunnelIcon, // Replaces FilterIcon
+  ArrowPathIcon, // Replaces RefreshIcon
+  ArrowDownTrayIcon, // Replaces DownloadIcon
+  MagnifyingGlassIcon, // Replaces SearchIcon
+  BarsArrowUpIcon, // Replaces SortAscendingIcon
+  EllipsisVerticalIcon, // Replaces DotsVerticalIcon
+  MapPinIcon, // Replaces LocationMarkerIcon
   UserIcon,
   CalendarIcon,
-  StarIcon,
-} from "@heroicons/react/outline";
+} from "@heroicons/react/24/outline";
+import { StarIcon } from "@heroicons/react/24/solid";
 import StatusBadge from "../common/StatusBadge";
 import useApi from "../../hooks/useApi";
 
@@ -268,7 +268,7 @@ const ProspectionList = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <SearchIcon className="h-5 w-5 text-gray-400" />
+                <MagnifyingGlassIcon className="h-5 w-5 text-gray-400" />
               </div>
             </div>
           </div>
@@ -314,19 +314,19 @@ const ProspectionList = () => {
                 className="inline-flex items-center p-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                 title="Plus de filtres"
               >
-                <FilterIcon className="h-5 w-5" />
+                <FunnelIcon className="h-5 w-5" />
               </button>
               <button
                 className="inline-flex items-center p-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                 title="Actualiser"
               >
-                <RefreshIcon className="h-5 w-5" />
+                <ArrowPathIcon className="h-5 w-5" />
               </button>
               <button
                 className="inline-flex items-center p-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
                 title="Exporter"
               >
-                <DownloadIcon className="h-5 w-5" />
+                <ArrowDownTrayIcon className="h-5 w-5" />
               </button>
             </div>
           </div>
@@ -358,7 +358,7 @@ const ProspectionList = () => {
                       {prospect.name}
                     </div>
                     <div className="flex items-center text-sm text-gray-500">
-                      <LocationMarkerIcon className="flex-shrink-0 mr-1.5 h-4 w-4 text-gray-400" />
+                      <MapPinIcon className="flex-shrink-0 mr-1.5 h-4 w-4 text-gray-400" />
                       {prospect.address}
                     </div>
                   </div>
@@ -366,7 +366,7 @@ const ProspectionList = () => {
                 <div className="flex items-center">
                   <StatusBadge status={prospect.status} />
                   <button className="ml-2 text-gray-400 hover:text-gray-500">
-                    <DotsVerticalIcon className="h-5 w-5" />
+                    <EllipsisVerticalIcon className="h-5 w-5" />
                   </button>
                 </div>
               </div>
