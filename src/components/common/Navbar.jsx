@@ -3,10 +3,10 @@ import { Link } from "react-router-dom";
 import { Menu, Transition, Popover } from "@headlessui/react";
 import {
   BellIcon,
-  MenuAlt1Icon,
-  SearchIcon,
+  Bars2Icon,
+  MagnifyingGlassIcon,
   ChevronDownIcon,
-} from "@heroicons/react/outline";
+} from "@heroicons/react/24/outline";
 import { AuthContext } from "../../context/AuthContext";
 
 function classNames(...classes) {
@@ -24,14 +24,14 @@ const Navbar = ({ sidebarOpen, setSidebarOpen }) => {
         onClick={() => setSidebarOpen(true)}
       >
         <span className="sr-only">Open sidebar</span>
-        <MenuAlt1Icon className="w-6 h-6" aria-hidden="true" />
+        <Bars2Icon className="w-6 h-6" aria-hidden="true" />
       </button>
       <div className="flex justify-between flex-1 px-4">
         <div className="flex flex-1">
           <div className="flex w-full md:ml-0">
             <div className="relative w-full text-gray-400 focus-within:text-gray-600">
               <div className="absolute inset-y-0 left-0 flex items-center pointer-events-none">
-                <SearchIcon className="w-5 h-5" aria-hidden="true" />
+                <MagnifyingGlassIcon className="w-5 h-5" aria-hidden="true" />
               </div>
               <input
                 id="search-field"

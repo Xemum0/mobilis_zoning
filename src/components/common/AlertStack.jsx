@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 import { useAlert } from "../../context/AlertContext";
 import {
-  XIcon,
+  XMarkIcon,
   CheckCircleIcon,
-  ExclamationIcon,
+  ExclamationTriangleIcon,
   InformationCircleIcon,
   ExclamationCircleIcon,
-} from "@heroicons/react/solid";
+} from "@heroicons/react/24/outline";
 import { Transition } from "@headlessui/react";
 
 const AlertStack = () => {
@@ -55,7 +55,7 @@ const AlertItem = ({ alert, onClose }) => {
       iconColor: "text-green-400",
     },
     warning: {
-      icon: ExclamationIcon,
+      icon: ExclamationTriangleIcon, // Changed from ExclamationIcon
       bgColor: "bg-yellow-50",
       textColor: "text-yellow-800",
       borderColor: "border-yellow-400",
@@ -113,7 +113,7 @@ const AlertItem = ({ alert, onClose }) => {
                 onClick={onClose}
               >
                 <span className="sr-only">Fermer</span>
-                <XIcon className="h-5 w-5" aria-hidden="true" />
+                <XMarkIcon className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
           </div>

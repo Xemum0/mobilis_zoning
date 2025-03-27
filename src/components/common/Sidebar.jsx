@@ -1,18 +1,18 @@
 import { Fragment, useContext } from "react";
 import { Dialog, Transition } from "@headlessui/react";
-import { XIcon } from "@heroicons/react/outline";
+import { XMarkIcon } from "@heroicons/react/24/outline";
 import { Link, useLocation } from "react-router-dom";
 import { AuthContext } from "../../context/AuthContext";
 import {
   HomeIcon,
   UsersIcon,
   MapIcon,
-  LocationMarkerIcon,
+  MapPinIcon,
   ChartBarIcon,
-  DocumentReportIcon,
-  SearchCircleIcon,
-  CogIcon,
-} from "@heroicons/react/outline";
+  DocumentChartBarIcon,
+  MagnifyingGlassCircleIcon,
+  Cog6ToothIcon,
+} from "@heroicons/react/24/outline";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -48,7 +48,7 @@ const Sidebar = ({ open, setOpen }) => {
     {
       name: "Points de vente",
       href: "/sales-points",
-      icon: LocationMarkerIcon,
+      icon: MapPinIcon,
       current: location.pathname.startsWith("/sales-points"),
       visible: true, // Visible to all roles
     },
@@ -62,21 +62,21 @@ const Sidebar = ({ open, setOpen }) => {
     {
       name: "Rapports",
       href: "/reports",
-      icon: DocumentReportIcon,
+      icon: DocumentChartBarIcon,
       current: location.pathname.startsWith("/reports"),
       visible: isAdmin() || isManager(), // Only admin and manager
     },
     {
       name: "Prospection",
       href: "/prospection",
-      icon: SearchCircleIcon,
+      icon: MagnifyingGlassCircleIcon,
       current: location.pathname.startsWith("/prospection"),
       visible: true, // Visible to all roles
     },
     {
       name: "Paramètres",
       href: "/settings",
-      icon: CogIcon,
+      icon: Cog6ToothIcon,
       current: location.pathname.startsWith("/settings"),
       visible: isAdmin(), // Only admin
     },
@@ -131,7 +131,10 @@ const Sidebar = ({ open, setOpen }) => {
                     onClick={() => setOpen(false)}
                   >
                     <span className="sr-only">Close sidebar</span>
-                    <XIcon className="w-6 h-6 text-white" aria-hidden="true" />
+                    <XMarkIcon
+                      className="w-6 h-6 text-white"
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
               </Transition.Child>

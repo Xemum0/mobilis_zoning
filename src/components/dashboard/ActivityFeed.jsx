@@ -3,8 +3,8 @@ import {
   XCircleIcon,
   ClockIcon,
   ExclamationCircleIcon,
-  SearchIcon,
-} from "@heroicons/react/solid";
+  MagnifyingGlassIcon,
+} from "@heroicons/react/24/solid";
 
 const iconMap = {
   completed: CheckCircleIcon,
@@ -32,7 +32,7 @@ const bgColorMap = {
 
 const typeIconMap = {
   visit: CheckCircleIcon,
-  prospection: SearchIcon,
+  prospection: MagnifyingGlassIcon,
   alert: ExclamationCircleIcon,
 };
 

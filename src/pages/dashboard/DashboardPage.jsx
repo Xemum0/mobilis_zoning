@@ -6,12 +6,12 @@ import ActivityFeed from "../../components/dashboard/ActivityFeed";
 import MapComponent from "../../components/maps/MapComponent";
 import {
   UsersIcon,
-  LocationMarkerIcon,
+  MapPinIcon,
   ClockIcon,
-  TrendingUpIcon,
+  ArrowTrendingUpIcon,
   ChartBarIcon,
   ExclamationCircleIcon,
-} from "@heroicons/react/outline";
+} from "@heroicons/react/24/outline";
 import useRealtime from "../../hooks/useRealtime";
 import useApi from "../../hooks/useApi";
 
@@ -153,7 +153,7 @@ const DashboardPage = () => {
           title="Points de Vente Visités"
           value={stats.visitedToday}
           total={stats.totalSalesPoints}
-          icon={LocationMarkerIcon}
+          icon={MapPinIcon}
           color="green"
           trend={12}
         />
@@ -167,7 +167,7 @@ const DashboardPage = () => {
         <StatCard
           title="Taux de Prospection"
           value={`${stats.prospectionRate}%`}
-          icon={TrendingUpIcon}
+          icon={ArrowTrendingUpIcon}
           color="yellow"
           trend={8}
         />
