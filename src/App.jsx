@@ -4,7 +4,7 @@ import {
   Route,
   Navigate,
 } from "react-router-dom";
-import { Suspense, lazy } from "react";
+import { Suspense } from "react";
 import { AuthProvider } from "./context/AuthContext";
 import { AlertProvider } from "./context/AlertContext";
 import AlertStack from "./components/common/AlertStack";
@@ -46,7 +46,7 @@ import ErrorPage from "./pages/ErrorPage";
 function App() {
   // Create a mock JWT token with admin privileges
   const mockToken =
-    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwibmFtZSI6IkFkbWluIFVzZXIiLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwicGVybWlzc2lvbnMiOlsiYWxsIl0sImlhdCI6MTcxMTU3NjIwMCwiZXhwIjoxNzQzMTEyMjAwfQ.QWFhQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE";
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwibmFtZSI6IkFkbWluIFVzZXIiLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwicGVybWlzc2lvbnMiOlsiYWxsIl0sImV4cCI6MTc0ODI5ODMzNH0.XdofdzSYDIj8282xGROPhL_1A34UDfX3VHpeVEkOBQA";
 
   // Store it in localStorage
   localStorage.setItem("token", mockToken);
