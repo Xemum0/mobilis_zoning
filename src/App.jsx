@@ -19,31 +19,6 @@ import LoginPage from "./pages/auth/LoginPage";
 import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
 import RegisterPage from "./pages/auth/RegisterPage";
 
-// Load other pages lazily for better performance
-const DashboardPage = lazy(() => import("./pages/dashboard/DashboardPage"));
-const CviListPage = lazy(() => import("./pages/cvi/CviListPage"));
-const CviDetailPage = lazy(() => import("./pages/cvi/CviDetailPage"));
-const CviMapPage = lazy(() => import("./pages/cvi/CviMapPage"));
-const SalesPointsPage = lazy(() =>
-  import("./pages/sales-points/SalesPointsPage")
-);
-const SalesPointDetailPage = lazy(() =>
-  import("./pages/sales-points/SalesPointDetailPage")
-);
-const ZonesPage = lazy(() => import("./pages/zones/ZonesPage"));
-const ZoneDetailPage = lazy(() => import("./pages/zones/ZoneDetailPage"));
-const ReportsPage = lazy(() => import("./pages/reports/ReportsPage"));
-const RoutesPage = lazy(() => import("./pages/routes/RoutesPage"));
-const RouteDetailPage = lazy(() => import("./pages/routes/RouteDetailPage"));
-const ProspectionPage = lazy(() =>
-  import("./pages/prospection/ProspectionPage")
-);
-const ProspectionDetailPage = lazy(() =>
-  import("./pages/prospection/ProspectionDetailPage")
-);
-const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
-const ErrorPage = lazy(() => import("./pages/ErrorPage"));
-
 // Loading component for suspense fallback
 const Loading = () => (
   <div className="flex items-center justify-center min-h-screen bg-gray-100">
@@ -51,86 +26,193 @@ const Loading = () => (
   </div>
 );
 
+// Import all components explicitly to avoid lazy loading issues
+import DashboardPage from "./pages/dashboard/DashboardPage";
+import CviListPage from "./pages/cvi/CviListPage";
+import CviDetailPage from "./pages/cvi/CviDetailPage";
+import CviMapPage from "./pages/cvi/CviMapPage";
+import SalesPointsPage from "./pages/sales-points/SalesPointsPage";
+import SalesPointDetailPage from "./pages/sales-points/SalesPointDetailPage";
+import ZonesPage from "./pages/zones/ZonesPage";
+import ZoneDetailPage from "./pages/zones/ZoneDetailPage";
+import ReportsPage from "./pages/reports/ReportsPage";
+import RoutesPage from "./pages/routes/RoutesPage";
+import RouteDetailPage from "./pages/routes/RouteDetailPage";
+import ProspectionPage from "./pages/prospection/ProspectionPage";
+import ProspectionDetailPage from "./pages/prospection/ProspectionDetailPage";
+import SettingsPage from "./pages/settings/SettingsPage";
+import ErrorPage from "./pages/ErrorPage";
+
 function App() {
   // Create a mock JWT token with admin privileges
-const mockToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwibmFtZSI6IkFkbWluIFVzZXIiLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwicGVybWlzc2lvbnMiOlsiYWxsIl0sImlhdCI6MTcxMTU3NjIwMCwiZXhwIjoxNzQzMTEyMjAwfQ.QWFhQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE";
+  const mockToken =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwibmFtZSI6IkFkbWluIFVzZXIiLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwicGVybWlzc2lvbnMiOlsiYWxsIl0sImlhdCI6MTcxMTU3NjIwMCwiZXhwIjoxNzQzMTEyMjAwfQ.QWFhQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE";
 
-// Store it in localStorage
-localStorage.setItem("token", mockToken);
-localStorage.setItem("authState", JSON.stringify({
-  currentUser: {
-    id: "1",
-    name: "Admin User",
-    email: "admin@example.com",
-    role: "admin",
-    permissions: ["all"]
-  },
-  loading: false,
-  error: null
-}));
-
+  // Store it in localStorage
+  localStorage.setItem("token", mockToken);
+  localStorage.setItem(
+    "authState",
+    JSON.stringify({
+      currentUser: {
+        id: "1",
+        name: "Admin User",
+        email: "admin@example.com",
+        role: "admin",
+        permissions: ["all"],
+      },
+      loading: false,
+      error: null,
+    })
+  );
 
   return (
     <AlertProvider>
       <AuthProvider>
         <Router>
           <AlertStack />
-          <Suspense fallback={<Loading />}>
-            <Routes>
-              {/* Auth Routes */}
-              <Route path="/auth" element={<AuthLayout />}>
-                <Route path="login" element={<LoginPage />} />
-                <Route path="register" element={<RegisterPage />} />
-                <Route
-                  path="forgot-password"
-                  element={<ForgotPasswordPage />}
-                />
-                <Route index element={<Navigate to="/auth/login" replace />} />
-              </Route>
+          <Routes>
+            {/* Auth Routes */}
+            <Route path="/auth" element={<AuthLayout />}>
+              <Route path="login" element={<LoginPage />} />
+              <Route path="register" element={<RegisterPage />} />
+              <Route path="forgot-password" element={<ForgotPasswordPage />} />
+              <Route index element={<Navigate to="/auth/login" replace />} />
+            </Route>
 
-              {/* Dashboard Routes */}
-              <Route path="/" element={<DashboardLayout />}>
-                <Route index element={<Navigate to="/dashboard" replace />} />
-                <Route path="dashboard" element={<DashboardPage />} />
+            {/* Dashboard Routes */}
+            <Route path="/" element={<DashboardLayout />}>
+              <Route index element={<Navigate to="/dashboard" replace />} />
+              <Route
+                path="dashboard"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <DashboardPage />
+                  </Suspense>
+                }
+              />
 
-                {/* CVI Routes */}
-                <Route path="cvi" element={<CviListPage />} />
-                <Route path="cvi/:id" element={<CviDetailPage />} />
-                <Route path="map" element={<CviMapPage />} />
+              {/* CVI Routes */}
+              <Route
+                path="cvi"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <CviListPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="cvi/:id"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <CviDetailPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="map"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <CviMapPage />
+                  </Suspense>
+                }
+              />
 
-                {/* Sales Points Routes */}
-                <Route path="sales-points" element={<SalesPointsPage />} />
-                <Route
-                  path="sales-points/:id"
-                  element={<SalesPointDetailPage />}
-                />
+              {/* Sales Points Routes */}
+              <Route
+                path="sales-points"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <SalesPointsPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="sales-points/:id"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <SalesPointDetailPage />
+                  </Suspense>
+                }
+              />
 
-                {/* Zones Routes */}
-                <Route path="zones" element={<ZonesPage />} />
-                <Route path="zones/:id" element={<ZoneDetailPage />} />
+              {/* Zones Routes */}
+              <Route
+                path="zones"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <ZonesPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="zones/:id"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <ZoneDetailPage />
+                  </Suspense>
+                }
+              />
 
-                {/* Routes management */}
-                <Route path="routes" element={<RoutesPage />} />
-                <Route path="routes/:id" element={<RouteDetailPage />} />
+              {/* Routes management */}
+              <Route
+                path="routes"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <RoutesPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="routes/:id"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <RouteDetailPage />
+                  </Suspense>
+                }
+              />
 
-                {/* Prospection Routes */}
-                <Route path="prospection" element={<ProspectionPage />} />
-                <Route
-                  path="prospection/:id"
-                  element={<ProspectionDetailPage />}
-                />
+              {/* Prospection Routes */}
+              <Route
+                path="prospection"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <ProspectionPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="prospection/:id"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <ProspectionDetailPage />
+                  </Suspense>
+                }
+              />
 
-                {/* Other Routes */}
-                <Route path="reports" element={<ReportsPage />} />
-                <Route path="settings" element={<SettingsPage />} />
-              </Route>
+              {/* Other Routes */}
+              <Route
+                path="reports"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <ReportsPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="settings"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <SettingsPage />
+                  </Suspense>
+                }
+              />
+            </Route>
 
-              {/* Error Layout */}
-              <Route element={<ErrorLayout />}>
-                <Route path="*" element={<ErrorPage />} />
-              </Route>
-            </Routes>
-          </Suspense>
+            {/* Error Layout */}
+            <Route element={<ErrorLayout />}>
+              <Route path="*" element={<ErrorPage />} />
+            </Route>
+          </Routes>
         </Router>
       </AuthProvider>
     </AlertProvider>
