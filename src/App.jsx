@@ -52,6 +52,24 @@ const Loading = () => (
 );
 
 function App() {
+  // Create a mock JWT token with admin privileges
+const mockToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwibmFtZSI6IkFkbWluIFVzZXIiLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwicGVybWlzc2lvbnMiOlsiYWxsIl0sImlhdCI6MTcxMTU3NjIwMCwiZXhwIjoxNzQzMTEyMjAwfQ.QWFhQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUE";
+
+// Store it in localStorage
+localStorage.setItem("token", mockToken);
+localStorage.setItem("authState", JSON.stringify({
+  currentUser: {
+    id: "1",
+    name: "Admin User",
+    email: "admin@example.com",
+    role: "admin",
+    permissions: ["all"]
+  },
+  loading: false,
+  error: null
+}));
+
+
   return (
     <AlertProvider>
       <AuthProvider>
