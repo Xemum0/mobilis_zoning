@@ -1,29 +1,48 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
-import { Suspense, lazy } from 'react';
-import { AuthProvider } from './context/AuthContext';
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
+import { Suspense, lazy } from "react";
+import { AuthProvider } from "./context/AuthContext";
+import { AlertProvider } from "./context/AlertContext";
+import AlertStack from "./components/common/AlertStack";
 
 // Layouts
-import AuthLayout from './layouts/AuthLayout';
-import DashboardLayout from './layouts/DashboardLayout';
+import AuthLayout from "./layouts/AuthLayout";
+import DashboardLayout from "./layouts/DashboardLayout";
+import ErrorLayout from "./layouts/ErrorLayout";
 
 // Auth Pages
-import LoginPage from './pages/auth/LoginPage';
-import ForgotPasswordPage from './pages/auth/ForgotPasswordPage';
-import RegisterPage from './pages/auth/RegisterPage';
+import LoginPage from "./pages/auth/LoginPage";
+import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage";
+import RegisterPage from "./pages/auth/RegisterPage";
 
 // Load other pages lazily for better performance
-const DashboardPage = lazy(() => import('./pages/dashboard/DashboardPage'));
-const CviListPage = lazy(() => import('./pages/cvi/CviListPage'));
-const CviDetailPage = lazy(() => import('./pages/cvi/CviDetailPage'));
-const CviMapPage = lazy(() => import('./pages/cvi/CviMapPage'));
-const SalesPointsPage = lazy(() => import('./pages/sales-points/SalesPointsPage'));
-const SalesPointDetailPage = lazy(() => import('./pages/sales-points/SalesPointDetailPage'));
-const ZonesPage = lazy(() => import('./pages/zones/ZonesPage'));
-const ZoneDetailPage = lazy(() => import('./pages/zones/ZoneDetailPage'));
-const ReportsPage = lazy(() => import('./pages/reports/ReportsPage'));
-const ProspectionPage = lazy(() => import('./pages/prospection/ProspectionPage'));
-const SettingsPage = lazy(() => import('./pages/settings/SettingsPage'));
-const ErrorPage = lazy(() => import('./pages/ErrorPage'));
+const DashboardPage = lazy(() => import("./pages/dashboard/DashboardPage"));
+const CviListPage = lazy(() => import("./pages/cvi/CviListPage"));
+const CviDetailPage = lazy(() => import("./pages/cvi/CviDetailPage"));
+const CviMapPage = lazy(() => import("./pages/cvi/CviMapPage"));
+const SalesPointsPage = lazy(() =>
+  import("./pages/sales-points/SalesPointsPage")
+);
+const SalesPointDetailPage = lazy(() =>
+  import("./pages/sales-points/SalesPointDetailPage")
+);
+const ZonesPage = lazy(() => import("./pages/zones/ZonesPage"));
+const ZoneDetailPage = lazy(() => import("./pages/zones/ZoneDetailPage"));
+const ReportsPage = lazy(() => import("./pages/reports/ReportsPage"));
+const RoutesPage = lazy(() => import("./pages/routes/RoutesPage"));
+const RouteDetailPage = lazy(() => import("./pages/routes/RouteDetailPage"));
+const ProspectionPage = lazy(() =>
+  import("./pages/prospection/ProspectionPage")
+);
+const ProspectionDetailPage = lazy(() =>
+  import("./pages/prospection/ProspectionDetailPage")
+);
+const SettingsPage = lazy(() => import("./pages/settings/SettingsPage"));
+const ErrorPage = lazy(() => import("./pages/ErrorPage"));
 
 // Loading component for suspense fallback
 const Loading = () => (
@@ -34,47 +53,69 @@ const Loading = () => (
 
 function App() {
   return (
-    <AuthProvider>
-      <Router>
-        <Suspense fallback={<Loading />}>
-          <Routes>
-            {/* Auth Routes */}
-            <Route path="/auth" element={<AuthLayout />}>
-              <Route path="login" element={<LoginPage />} />
-              <Route path="register" element={<RegisterPage />} />
-              <Route path="forgot-password" element={<ForgotPasswordPage />} />
-            </Route>
-            
-            {/* Dashboard Routes */}
-            <Route path="/" element={<DashboardLayout />}>
-              <Route index element={<Navigate to="/dashboard" replace />} />
-              <Route path="dashboard" element={<DashboardPage />} />
-              
-              {/* CVI Routes */}
-              <Route path="cvi" element={<CviListPage />} />
-              <Route path="cvi/:id" element={<CviDetailPage />} />
-              <Route path="map" element={<CviMapPage />} />
-              
-              {/* Sales Points Routes */}
-              <Route path="sales-points" element={<SalesPointsPage />} />
-              <Route path="sales-points/:id" element={<SalesPointDetailPage />} />
-              
-              {/* Zones Routes */}
-              <Route path="zones" element={<ZonesPage />} />
-              <Route path="zones/:id" element={<ZoneDetailPage />} />
-              
-              {/* Other Routes */}
-              <Route path="reports" element={<ReportsPage />} />
-              <Route path="prospection" element={<ProspectionPage />} />
-              <Route path="settings" element={<SettingsPage />} />
-            </Route>
-            
-            {/* Catch-all Error Route */}
-            <Route path="*" element={<ErrorPage />} />
-          </Routes>
-        </Suspense>
-      </Router>
-    </AuthProvider>
+    <AlertProvider>
+      <AuthProvider>
+        <Router>
+          <AlertStack />
+          <Suspense fallback={<Loading />}>
+            <Routes>
+              {/* Auth Routes */}
+              <Route path="/auth" element={<AuthLayout />}>
+                <Route path="login" element={<LoginPage />} />
+                <Route path="register" element={<RegisterPage />} />
+                <Route
+                  path="forgot-password"
+                  element={<ForgotPasswordPage />}
+                />
+                <Route index element={<Navigate to="/auth/login" replace />} />
+              </Route>
+
+              {/* Dashboard Routes */}
+              <Route path="/" element={<DashboardLayout />}>
+                <Route index element={<Navigate to="/dashboard" replace />} />
+                <Route path="dashboard" element={<DashboardPage />} />
+
+                {/* CVI Routes */}
+                <Route path="cvi" element={<CviListPage />} />
+                <Route path="cvi/:id" element={<CviDetailPage />} />
+                <Route path="map" element={<CviMapPage />} />
+
+                {/* Sales Points Routes */}
+                <Route path="sales-points" element={<SalesPointsPage />} />
+                <Route
+                  path="sales-points/:id"
+                  element={<SalesPointDetailPage />}
+                />
+
+                {/* Zones Routes */}
+                <Route path="zones" element={<ZonesPage />} />
+                <Route path="zones/:id" element={<ZoneDetailPage />} />
+
+                {/* Routes management */}
+                <Route path="routes" element={<RoutesPage />} />
+                <Route path="routes/:id" element={<RouteDetailPage />} />
+
+                {/* Prospection Routes */}
+                <Route path="prospection" element={<ProspectionPage />} />
+                <Route
+                  path="prospection/:id"
+                  element={<ProspectionDetailPage />}
+                />
+
+                {/* Other Routes */}
+                <Route path="reports" element={<ReportsPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+              </Route>
+
+              {/* Error Layout */}
+              <Route element={<ErrorLayout />}>
+                <Route path="*" element={<ErrorPage />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </Router>
+      </AuthProvider>
+    </AlertProvider>
   );
 }
 
