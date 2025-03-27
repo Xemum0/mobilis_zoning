@@ -33,8 +33,8 @@ import CviDetailPage from "./pages/cvi/CviDetailPage";
 import CviMapPage from "./pages/cvi/CviMapPage";
 import SalesPointsPage from "./pages/sales-points/SalesPointsPage";
 import SalesPointDetailPage from "./pages/sales-points/SalesPointDetailPage";
-// import ZonesPage from "./pages/zones/ZonesPage";
-// import ZoneDetailPage from "./pages/zones/ZoneDetailPage";
+import ZonesPage from "./pages/zones/ZonesPage";
+import ZoneDetailPage from "./pages/zones/ZoneDetailPage";
 import ReportsPage from "./pages/reports/ReportsPage";
 import RoutesPage from "./pages/routes/RoutesPage";
 import RouteDetailPage from "./pages/routes/RouteDetailPage";
@@ -136,7 +136,7 @@ function App() {
               />
 
               {/* Zones Routes */}
-              {/* <Route
+              <Route
                 path="zones"
                 element={
                   <Suspense fallback={<Loading />}>
@@ -151,7 +151,7 @@ function App() {
                     <ZoneDetailPage />
                   </Suspense>
                 }
-              /> */}
+              />
 
               {/* Routes management */}
               <Route
