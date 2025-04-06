@@ -14,6 +14,7 @@ import {
 } from "@heroicons/react/24/outline";
 import useRealtime from "../../hooks/useRealtime";
 import useApi from "../../hooks/useApi";
+import { algerianZones, salespointsInZones } from "../../utils/constants";
 
 const DashboardPage = () => {
   const { currentUser } = useContext(AuthContext);
@@ -94,42 +95,10 @@ const DashboardPage = () => {
   }
 
   // Sample zone data for map preview
-  const sampleZones = [
-    {
-      id: 1,
-      label: "Zone 1",
-      color: "#34D399",
-      manager: "Ahmed Boumlik",
-      points: [
-        { latitude: 36.7762, longitude: 3.0541 },
-        { latitude: 36.7222, longitude: 3.1816 },
-        { latitude: 36.8, longitude: 2.9 },
-        { latitude: 36.76, longitude: 3.05 },
-      ],
-    },
-    {
-      id: 2,
-      label: "Zone 2",
-      color: "#60A5FA",
-      manager: "Karim Benzarti",
-      points: [
-        { latitude: 36.72, longitude: 3.09 },
-        { latitude: 36.7, longitude: 3.2 },
-        { latitude: 36.65, longitude: 3.15 },
-        { latitude: 36.68, longitude: 3.05 },
-      ],
-    },
-  ];
+  const sampleZones = algerianZones;
 
   // Sample sales points for map
-  const sampleSalesPoints =
-    cviLocations?.map((cvi) => ({
-      id: cvi.id,
-      name: `Point de vente ${cvi.id}`,
-      latitude: cvi.location.latitude,
-      longitude: cvi.location.longitude,
-      city: "Alger",
-    })) || [];
+  const sampleSalesPoints = salespointsInZones;
 
   return (
     <div className="p-4">

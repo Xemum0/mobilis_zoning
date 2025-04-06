@@ -11,6 +11,7 @@ import {
   ClockIcon,
   ShieldCheckIcon,
   ServerIcon,
+  CodeBracketIcon,
 } from "@heroicons/react/24/outline";
 
 const SettingsPage = () => {
@@ -912,7 +913,7 @@ const SettingsPage = () => {
 
               <div className="space-y-6">
                 <div>
-                  <h4 className="text-sm font-medium text-gray-900">
+                  {/* <h4 className="text-sm font-medium text-gray-900">
                     Mode développeur
                   </h4>
                   <div className="mt-2 space-y-4">
@@ -938,7 +939,7 @@ const SettingsPage = () => {
                         </p>
                       </div>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
 
                 <div>
