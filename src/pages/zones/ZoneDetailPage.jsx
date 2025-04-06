@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import PageHeader from "../../components/common/PageHeader";
 import ZoneDetail from "../../components/zones/ZoneDetail";
 
@@ -8,6 +8,7 @@ const ZoneDetailPage = () => {
   const [loading, setLoading] = useState(true);
   const [zone, setZone] = useState(null);
   const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
   // Breadcrumbs for the header
   const breadcrumbs = [
@@ -16,17 +17,19 @@ const ZoneDetailPage = () => {
   ];
 
   useEffect(() => {
-    const fetchZone = async () => {
-      setLoading(true);
-      setError(null);
+    // Reset state when ID changes
+    setLoading(true);
+    setZone(null);
+    setError(null);
 
+    const fetchZone = async () => {
       try {
         // Mock data for demonstration
         await new Promise((resolve) => setTimeout(resolve, 800));
 
         const mockZone = {
           id: parseInt(id),
-          name: "Zone Alger Centre",
+          name: `Zone ${id}`, // Make name dynamic based on ID
           wilaya: "Alger",
           communes: ["Sidi M'Hamed", "El Madania", "Belouizdad", "Bab El Oued"],
           pdvCount: 42,
@@ -98,12 +101,12 @@ const ZoneDetailPage = () => {
     };
 
     fetchZone();
-  }, [id]);
+  }, [id]); // Make sure id is in the dependency array
 
   return (
     <div>
       <PageHeader
-        title="Détails de la Zone"
+        title={`Détails de la Zone ${id}`} // Make title dynamic
         subtitle="Informations et suivi de la zone commerciale"
         breadcrumbs={breadcrumbs}
       />
