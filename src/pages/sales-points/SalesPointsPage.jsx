@@ -9,6 +9,7 @@ import {
   PlusIcon,
   ChevronRightIcon,
   ArrowUpTrayIcon,
+  DocumentArrowUpIcon,
 } from "@heroicons/react/24/outline";
 import { CheckCircleIcon, XCircleIcon } from "@heroicons/react/24/solid";
 import DataTable from "../../components/common/DataTable";
@@ -21,6 +22,9 @@ const SalesPointsPage = () => {
   const [filterWilaya, setFilterWilaya] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
   const [selectedRows, setSelectedRows] = useState([]);
+  const [csvData, setCsvData] = useState(null);
+  const [responsibleZones, setResponsibleZones] = useState(0);
+  const [showResponsibleInput, setShowResponsibleInput] = useState(false);
 
   // Breadcrumbs for the header
   const breadcrumbs = [{ name: "Points de vente", href: "/sales-points" }];
@@ -239,6 +243,9 @@ const SalesPointsPage = () => {
         ];
 
         setSalesPoints(mockSalesPoints);
+        setResponsibleZones(
+          new Set(mockSalesPoints.map((point) => point.zone)).size
+        );
       } catch (err) {
         setError("Erreur lors du chargement des données");
         console.error(err);
@@ -283,6 +290,27 @@ const SalesPointsPage = () => {
     window.location.href = `/sales-points/${row.id}`;
   };
 
+  // Handle CSV file upload
+  const handleCsvUpload = (event) => {
+    const file = event.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const csvContent = e.target.result;
+        // Process CSV content here
+        setCsvData(csvContent);
+        // Show input field to enter the number of responsible zones
+        setShowResponsibleInput(true);
+      };
+      reader.readAsText(file);
+    }
+  };
+
+  // Handle responsible zones input change
+  const handleResponsibleZonesChange = (event) => {
+    setResponsibleZones(parseInt(event.target.value, 10));
+  };
+
   return (
     <div>
       <PageHeader
@@ -291,13 +319,16 @@ const SalesPointsPage = () => {
         breadcrumbs={breadcrumbs}
         actions={
           <div className="flex space-x-3">
-            <Link
-              to="/sales-points/import"
-              className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
-            >
-              <ArrowUpTrayIcon className="-ml-1 mr-2 h-5 w-5 text-gray-400" />
-              Importer
-            </Link>
+            <label className="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 cursor-pointer">
+              <DocumentArrowUpIcon className="-ml-1 mr-2 h-5 w-5 text-gray-400" />
+              Importer CSV
+              <input
+                type="file"
+                accept=".csv"
+                className="hidden"
+                onChange={handleCsvUpload}
+              />
+            </label>
             <Link
               to="/sales-points/new"
               className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
@@ -384,6 +415,32 @@ const SalesPointsPage = () => {
               <MapPinIcon className="h-5 w-5" />
             </button>
           </div>
+        </div>
+      </div>
+
+      {/* Display input for responsible zones if CSV is uploaded */}
+      {showResponsibleInput && (
+        <div className="mb-6">
+          <div className="bg-white p-4 shadow rounded-lg">
+            <label className="block text-sm font-medium text-gray-700">
+              Nombre de zones responsables:
+              <input
+                type="number"
+                className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md"
+                value={responsibleZones}
+                onChange={handleResponsibleZonesChange}
+              />
+            </label>
+          </div>
+        </div>
+      )}
+
+      {/* Display number of responsible zones */}
+      <div className="mb-6">
+        <div className="bg-white p-4 shadow rounded-lg">
+          <p className="text-lg font-medium text-gray-900">
+            Nombre de zones responsables: {responsibleZones}
+          </p>
         </div>
       </div>
 
