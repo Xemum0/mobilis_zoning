@@ -46,7 +46,7 @@ export const AuthProvider = ({ children }) => {
     try {
       // Here you would make an API call to authenticate
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/auth/login`,
+        `${import.meta.env.VITE_API_URL}/login`,
         {
           method: "POST",
           headers: {
