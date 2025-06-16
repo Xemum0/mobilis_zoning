@@ -1,0 +1,507 @@
+{
+	"info": {
+		"_postman_id": "b8d625e8-65a0-420f-b1e3-705702928049",
+		"name": "mibulis",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "40361066"
+	},
+	"item": [
+		{
+			"name": "auth",
+			"item": [
+				{
+					"name": "signup",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n  \"email\": \"agent@example.com\",\r\n  \"phone\": \"0555123456\",\r\n  \"password\": \"secure123\",\r\n  \"role\": \"admin\",\r\n  \"wilaya\": \"0006562b-8c83-4d58-bea1-5b6f48cc189e\",\r\n  \"manager\": null\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{HOST}}/signup/",
+							"host": [
+								"{{HOST}}"
+							],
+							"path": [
+								"signup",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "generate_managers",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "login",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				},
+				{
+					"name": "get_users",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "zoning",
+			"item": [
+				{
+					"name": "getgeojson",
+					"request": {
+						"method": "GET",
+						"header": []
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "data_loading",
+			"item": [
+				{
+					"name": "load_pdvs",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc0ODc3NjM5LCJpYXQiOjE3NDMzNDE2MzksImp0aSI6ImJkM2RmYmYzNTI0MDRiYjZiYzM3MGRmOTliOWI5YTVlIiwidXNlcl9pZCI6IjEzYzdmN2QwLWViNzgtNDQ5OC1iZmRlLTE3YTcyOGU5ZjAzNCIsInJvbGUiOiJhZG1pbiJ9.B5Xk3qA2xJ9ea4E8XKNnK5ZXuVWRW4bVP3bSJrGyajo",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/C:/Users/cash/Desktop/Mobilis/Model_Web/filtered_data.csv"
+								},
+								{
+									"key": "wilaya",
+									"value": "9fbf246c-18d4-46fb-9cf2-dc5655132f91",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{HOST}}/pdv_to_supa/",
+							"host": [
+								"{{HOST}}"
+							],
+							"path": [
+								"pdv_to_supa",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "load_communes",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{admin}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/C:/Users/cash/Desktop/Mobilis/mobilis_django/commune.csv"
+								},
+								{
+									"key": "commune_attr",
+									"value": "name",
+									"type": "text"
+								},
+								{
+									"key": "wilaya_attr",
+									"value": "wilaya_name_ascii",
+									"type": "text",
+									"disabled": true
+								},
+								{
+									"key": "wilaya_attr",
+									"value": "wilaya",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{HOST}}/commune_to_supa/",
+							"host": [
+								"{{HOST}}"
+							],
+							"path": [
+								"commune_to_supa",
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "pdvs",
+			"item": [
+				{
+					"name": "get_pdvs",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc0ODc3NjM5LCJpYXQiOjE3NDMzNDE2MzksImp0aSI6ImJkM2RmYmYzNTI0MDRiYjZiYzM3MGRmOTliOWI5YTVlIiwidXNlcl9pZCI6IjEzYzdmN2QwLWViNzgtNDQ5OC1iZmRlLTE3YTcyOGU5ZjAzNCIsInJvbGUiOiJhZG1pbiJ9.B5Xk3qA2xJ9ea4E8XKNnK5ZXuVWRW4bVP3bSJrGyajo",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{HOST}}/GetPdv/",
+							"host": [
+								"{{HOST}}"
+							],
+							"path": [
+								"GetPdv",
+								""
+							]
+						}
+					},
+					"response": [
+						{
+							"name": "result",
+							"originalRequest": {
+								"method": "GET",
+								"header": [
+									{
+										"key": "Authorization",
+										"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc0ODc3NjM5LCJpYXQiOjE3NDMzNDE2MzksImp0aSI6ImJkM2RmYmYzNTI0MDRiYjZiYzM3MGRmOTliOWI5YTVlIiwidXNlcl9pZCI6IjEzYzdmN2QwLWViNzgtNDQ5OC1iZmRlLTE3YTcyOGU5ZjAzNCIsInJvbGUiOiJhZG1pbiJ9.B5Xk3qA2xJ9ea4E8XKNnK5ZXuVWRW4bVP3bSJrGyajo",
+										"type": "text"
+									}
+								],
+								"url": {
+									"raw": "{{HOST}}/GetPdv/",
+									"host": [
+										"{{HOST}}"
+									],
+									"path": [
+										"GetPdv",
+										""
+									]
+								}
+							},
+							"status": "OK",
+							"code": 200,
+							"_postman_previewlanguage": "json",
+							"header": [
+								{
+									"key": "Date",
+									"value": "Fri, 11 Apr 2025 17:47:20 GMT"
+								},
+								{
+									"key": "Server",
+									"value": "WSGIServer/0.2 CPython/3.11.5"
+								},
+								{
+									"key": "Content-Type",
+									"value": "application/json"
+								},
+								{
+									"key": "Vary",
+									"value": "Accept"
+								},
+								{
+									"key": "Allow",
+									"value": "GET, HEAD, OPTIONS"
+								},
+								{
+									"key": "X-Frame-Options",
+									"value": "DENY"
+								},
+								{
+									"key": "Content-Length",
+									"value": "1596101"
+								},
+								{
+									"key": "X-Content-Type-Options",
+									"value": "nosniff"
+								},
+								{
+									"key": "Referrer-Policy",
+									"value": "same-origin"
+								},
+								{
+									"key": "Cross-Origin-Opener-Policy",
+									"value": "same-origin"
+								}
+							],
+							"cookie": [],
+							"body": "{\n    \"pdvs\": [\n        {\n            \"id\": \"bab86aeb-f986-42f7-92cb-9fc409b32381\",\n            \"name\": \"point of sale\",\n            \"latitude\": 36.781164530991,\n            \"longitude\": 3.04247469568022,\n            \"status\": 1,\n            \"created_at\": \"2025-04-08T15:56:46.360663Z\",\n            \"commune\": \"Oued Koriche\",\n            \"zone\": \"zone_name\",\n            \"manager\": null\n        },\n        {\n            \"id\": \"1488434a-0f93-4c19-b527-bc02e7ca470f\",\n            \"name\": \"point of sale\",\n            \"latitude\": 36.7879374307659,\n            \"longitude\": 3.04131581890955,\n            \"status\": 1,\n            \"created_at\": \"2025-04-08T15:56:46.360663Z\",\n            \"commune\": \"Oued Koriche\",\n            \"zone\": \"zone_name\",\n            \"manager\": null\n        },\n      {\n            \"id\": \"3efe9efd-7ea2-428c-81b4-fbe14dc5e1ba\",\n            \"name\": \"\",\n            \"latitude\": 36.7938214035692,\n            \"longitude\": 3.01578250184977,\n            \"status\": 1,\n            \"created_at\": \"2025-04-11T18:12:50.462838Z\",\n            \"commune\": \"Bouzareah\",\n            \"zone\": null,\n            \"manager\": null\n        },\n        {\n            \"id\": \"4cdef5e0-de7d-43db-88ec-c7c885ccfd33\",\n            \"name\": \"\",\n            \"latitude\": 36.7910366381478,\n            \"longitude\": 3.01948242495696,\n            \"status\": 1,\n            \"created_at\": \"2025-04-11T18:12:50.665742Z\",\n            \"commune\": \"Bouzareah\",\n            \"zone\": null,\n            \"manager\": null\n        },\n        {\n            \"id\": \"496dc71e-a658-467d-a369-f6ce8b7de258\",\n            \"name\": \"\",\n            \"latitude\": 36.7906416109395,\n            \"longitude\": 3.01341707267101,\n            \"status\": 1,\n            \"created_at\": \"2025-04-11T18:12:50.860504Z\",\n            \"commune\": \"Bouzareah\",\n            \"zone\": null,\n            \"manager\": null\n        },\n        {\n            \"id\": \"da697964-5866-4eb8-8dbb-712e6c47eef6\",\n            \"name\": \"\",\n            \"latitude\": 36.7932497078188,\n            \"longitude\": 3.01485730508118,\n            \"status\": 1,\n            \"created_at\": \"2025-04-11T18:12:51.055849Z\",\n            \"commune\": \"Bouzareah\",\n            \"zone\": null,\n            \"manager\": null\n        },\n        {\n            \"id\": \"e9989865-0362-4cb0-953c-463b7133e0d1\",\n            \"name\": \"\",\n            \"latitude\": 36.7861072887993,\n            \"longitude\": 3.02013980093233,\n            \"status\": 1,\n            \"created_at\": \"2025-04-11T18:12:51.250972Z\",\n            \"commune\": \"Bouzareah\",\n            \"zone\": null,\n            \"manager\": null\n        },\n        {\n            \"id\": \"8f00769b-6581-4194-8a26-54354f6ad2a4\",\n            \"name\": \"\",\n            \"latitude\": 36.7879526903691,\n            \"longitude\": 3.01980588778213,\n            \"status\": 1,\n            \"created_at\": \"2025-04-11T18:12:51.449463Z\",\n            \"commune\": \"Bouzareah\",\n            \"zone\": null,\n            \"manager\": null\n        },\n        {\n            \"id\": \"8141ff4e-ba39-4406-9dad-e83bad0dc5af\",\n            \"name\": \"\",\n            \"latitude\": 36.7902210463612,\n            \"longitude\": 3.01450596192846,\n            \"status\": 1,\n            \"created_at\": \"2025-04-11T18:12:51.647483Z\",\n            \"commune\": \"Bouzareah\",\n            \"zone\": null,\n            \"manager\": null\n        },\n        {\n            \"id\": \"b85db815-2f80-4bd6-a0ba-cd187cbc1f4d\",\n            \"name\": \"\",\n            \"latitude\": 36.788327354177,\n            \"longitude\": 3.01500374468788,\n            \"status\": 1,\n            \"created_at\": \"2025-04-11T18:12:51.849910Z\",\n            \"commune\": \"Bouzareah\",\n            \"zone\": null,\n            \"manager\": null\n        },\n        {\n            \"id\": \"78d2d0f9-028a-4cab-ad75-c4e82ac1ba9e\",\n            \"name\": \"\",\n            \"latitude\": 36.7918794837791,\n            \"longitude\": 3.01834551761564,\n            \"status\": 1,\n            \"created_at\": \"2025-04-11T18:12:52.074691Z\",\n            \"commune\": \"Bouzareah\",\n            \"zone\": null,\n            \"manager\": null\n        },\n        {\n            \"id\": \"90bb8d77-0345-4342-aa7a-9aeeb1291670\",\n            \"name\": \"\",\n            \"latitude\": 36.7854521057041,\n            \"longitude\": 3.01528209728605,\n            \"status\": 1,\n            \"created_at\": \"2025-04-11T18:12:52.269925Z\",\n            \"commune\": \"Bouzareah\",\n            \"zone\": null,\n            \"manager\": null\n        },\n"
+						}
+					]
+				},
+				{
+					"name": "update_status",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc0ODc3NjM5LCJpYXQiOjE3NDMzNDE2MzksImp0aSI6ImJkM2RmYmYzNTI0MDRiYjZiYzM3MGRmOTliOWI5YTVlIiwidXNlcl9pZCI6IjEzYzdmN2QwLWViNzgtNDQ5OC1iZmRlLTE3YTcyOGU5ZjAzNCIsInJvbGUiOiJhZG1pbiJ9.B5Xk3qA2xJ9ea4E8XKNnK5ZXuVWRW4bVP3bSJrGyajo",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "pdv",
+									"value": "00070e05-ae14-408c-8611-e8cfdb6223e4",
+									"type": "text"
+								},
+								{
+									"key": "status",
+									"value": "3",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{HOST}}/UpdateStatusPdv/",
+							"host": [
+								"{{HOST}}"
+							],
+							"path": [
+								"UpdateStatusPdv",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "visit",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc0ODc3NjM5LCJpYXQiOjE3NDMzNDE2MzksImp0aSI6ImJkM2RmYmYzNTI0MDRiYjZiYzM3MGRmOTliOWI5YTVlIiwidXNlcl9pZCI6IjEzYzdmN2QwLWViNzgtNDQ5OC1iZmRlLTE3YTcyOGU5ZjAzNCIsInJvbGUiOiJhZG1pbiJ9.B5Xk3qA2xJ9ea4E8XKNnK5ZXuVWRW4bVP3bSJrGyajo",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "pdv",
+									"value": "00070e05-ae14-408c-8611-e8cfdb6223e4",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{HOST}}/VisitPdv/?Authorization=Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc0ODc3NjM5LCJpYXQiOjE3NDMzNDE2MzksImp0aSI6ImJkM2RmYmYzNTI0MDRiYjZiYzM3MGRmOTliOWI5YTVlIiwidXNlcl9pZCI6IjEzYzdmN2QwLWViNzgtNDQ5OC1iZmRlLTE3YTcyOGU5ZjAzNCIsInJvbGUiOiJhZG1pbiJ9.B5Xk3qA2xJ9ea4E8XKNnK5ZXuVWRW4bVP3bSJrGyajo",
+							"host": [
+								"{{HOST}}"
+							],
+							"path": [
+								"VisitPdv",
+								""
+							],
+							"query": [
+								{
+									"key": "Authorization",
+									"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc0ODc3NjM5LCJpYXQiOjE3NDMzNDE2MzksImp0aSI6ImJkM2RmYmYzNTI0MDRiYjZiYzM3MGRmOTliOWI5YTVlIiwidXNlcl9pZCI6IjEzYzdmN2QwLWViNzgtNDQ5OC1iZmRlLTE3YTcyOGU5ZjAzNCIsInJvbGUiOiJhZG1pbiJ9.B5Xk3qA2xJ9ea4E8XKNnK5ZXuVWRW4bVP3bSJrGyajo"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get_wilayas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{admin}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{HOST}}/GetWilayas/",
+							"host": [
+								"{{HOST}}"
+							],
+							"path": [
+								"GetWilayas",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "get_communes",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "{{admin}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{HOST}}/GetCommunes/",
+							"host": [
+								"{{HOST}}"
+							],
+							"path": [
+								"GetCommunes",
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "coordinates",
+			"item": [
+				{
+					"name": "get_coordinates",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc0ODc3NjM5LCJpYXQiOjE3NDMzNDE2MzksImp0aSI6ImJkM2RmYmYzNTI0MDRiYjZiYzM3MGRmOTliOWI5YTVlIiwidXNlcl9pZCI6IjEzYzdmN2QwLWViNzgtNDQ5OC1iZmRlLTE3YTcyOGU5ZjAzNCIsInJvbGUiOiJhZG1pbiJ9.B5Xk3qA2xJ9ea4E8XKNnK5ZXuVWRW4bVP3bSJrGyajo",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{HOST}}/GetCoordinates/",
+							"host": [
+								"{{HOST}}"
+							],
+							"path": [
+								"GetCoordinates",
+								""
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "refresh_coordinates",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc0ODc3NjM5LCJpYXQiOjE3NDMzNDE2MzksImp0aSI6ImJkM2RmYmYzNTI0MDRiYjZiYzM3MGRmOTliOWI5YTVlIiwidXNlcl9pZCI6IjEzYzdmN2QwLWViNzgtNDQ5OC1iZmRlLTE3YTcyOGU5ZjAzNCIsInJvbGUiOiJhZG1pbiJ9.B5Xk3qA2xJ9ea4E8XKNnK5ZXuVWRW4bVP3bSJrGyajo",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "latiude",
+									"value": "12",
+									"type": "text"
+								},
+								{
+									"key": "longitude",
+									"value": "13",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{HOST}}/RefreshCoordinates/",
+							"host": [
+								"{{HOST}}"
+							],
+							"path": [
+								"RefreshCoordinates",
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "performance",
+			"item": [
+				{
+					"name": "global_performance",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoiYWNjZXNzIiwiZXhwIjoxNzc0ODc3NjM5LCJpYXQiOjE3NDMzNDE2MzksImp0aSI6ImJkM2RmYmYzNTI0MDRiYjZiYzM3MGRmOTliOWI5YTVlIiwidXNlcl9pZCI6IjEzYzdmN2QwLWViNzgtNDQ5OC1iZmRlLTE3YTcyOGU5ZjAzNCIsInJvbGUiOiJhZG1pbiJ9.B5Xk3qA2xJ9ea4E8XKNnK5ZXuVWRW4bVP3bSJrGyajo",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{HOST}}/getVisitPerformance/?from=2025-01-01&to=2025-05-01",
+							"host": [
+								"{{HOST}}"
+							],
+							"path": [
+								"getVisitPerformance",
+								""
+							],
+							"query": [
+								{
+									"key": "from",
+									"value": "2025-01-01"
+								},
+								{
+									"key": "to",
+									"value": "2025-05-01"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

@@ -51,15 +51,25 @@ const ActivityFeed = ({ activities }) => {
     );
   }
 
+  const getUniqueKey = (activity, index) => {
+    if (activity.id) return activity.id;
+    
+    const timestamp = activity.timestamp || Date.now();
+    return `activity-${activity.type || ''}-${activity.user || ''}-${timestamp}-${index}`;
+  };
+
   return (
     <div className="flow-root">
       <ul className="-mb-8">
         {activities.map((activity, activityIdx) => {
           const StatusIcon = iconMap[activity.status] || ClockIcon;
           const TypeIcon = typeIconMap[activity.type] || CheckCircleIcon;
+          
+          // Generate a unique key for each activity
+          const activityKey = getUniqueKey(activity, activityIdx);
 
           return (
-            <li key={activity.id}>
+            <li key={activityKey}>
               <div className="relative pb-8">
                 {activityIdx !== activities.length - 1 ? (
                   <span

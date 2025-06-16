@@ -1,4 +1,5 @@
-import { useState, useEffect, useContext } from "react";
+// src/pages/dashboard/DashboardPage.jsx
+import { useState, useEffect, useContext, useMemo } from "react";
 import { AuthContext } from "../../context/AuthContext";
 import StatCard from "../../components/dashboard/StatCard";
 import PerformanceChart from "../../components/dashboard/PerformanceChart";
@@ -11,10 +12,22 @@ import {
   ArrowTrendingUpIcon,
   ChartBarIcon,
   ExclamationCircleIcon,
+  CalendarIcon,
+  MapIcon,
+  UserCircleIcon,
+  BuildingOfficeIcon,
 } from "@heroicons/react/24/outline";
 import useRealtime from "../../hooks/useRealtime";
 import useApi from "../../hooks/useApi";
-import { algerianZones, salespointsInZones } from "../../utils/constants";
+
+// Import our services
+import api from "../../services/api";
+import pdvService from "../../services/pdv";
+import performanceService from "../../services/performance";
+import coordinatesService from "../../services/coordinates";
+import zoningService from "../../services/zoning";
+import ZoneGenerator from "../../components/zones/ZoneGenerator";
+import { Link, Navigate } from "react-router-dom";
 
 const DashboardPage = () => {
   const { currentUser } = useContext(AuthContext);
@@ -25,13 +38,26 @@ const DashboardPage = () => {
     visitedToday: 0,
     averageVisitTime: 0,
     totalZones: 0,
-    prospectionRate: 0,
+    pendingAssignments: 0,
+    scheduledVisits: 0,
+    upcomingDeadline: "",
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [performanceData, setPerformanceData] = useState([]);
+  const [zonesData, setZonesData] = useState([]);
+  const [pdvsData, setPdvsData] = useState([]);
+  const [managedWilayas, setManagedWilayas] = useState([]);
+  const [pendingSchedules, setPendingSchedules] = useState([]);
+  const [dashboardStats, setDashboardStats] = useState(null);
   const { cviLocations, recentActivities, alerts } = useRealtime();
   const { get } = useApi();
+  const isAdmin = currentUser?.role === "admin";
+
+  // Pagination state for PDVs to improve performance
+  const [pdvPage, setPdvPage] = useState(1);
+  const [pdvPageSize] = useState(100); // Adjust based on performance tests
+  const [pdvTotal, setPdvTotal] = useState(0);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -39,31 +65,49 @@ const DashboardPage = () => {
       setError(null);
 
       try {
-        // In a real application, you'd use the API service
-        // const response = await get('/reports/dashboard-summary');
+        // Fetch dashboard stats from the API
+        const response = await api.get("/dashboardstats/");
+        setDashboardStats(response);
 
-        // For now, we'll simulate the API call
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        // Format performance chart data
+        const chartData =
+          performanceService.formatPerformanceForChart(response);
+        setPerformanceData(chartData);
 
-        // Mock data
+        // PDVs with pagination
+        const pdvsResponse = await pdvService.getPaginatedPDVs(
+          pdvPage,
+          pdvPageSize
+        );
+        setPdvsData(pdvsResponse.data || []);
+        setPdvTotal(pdvsResponse.total || 0);
+
+        // Zones data
+        // const geoJSONResponse = await zoningService.getGeoJSON(
+        //   currentUser.role,
+        //   currentUser.wilaya
+        // );
+        // const formattedZones = zoningService.formatZonesForMap(geoJSONResponse);
+        // setZonesData(geoJSONResponse);
+
+        const activeCVICount = cviLocations?.length || 0;
+
+        // Update all stats using the dashboard stats API response
         setStats({
-          totalCVIs: 45,
-          activeCVIs: 32,
-          totalSalesPoints: 1250,
-          visitedToday: 187,
-          averageVisitTime: 15,
-          totalZones: 12,
-          prospectionRate: 68,
+          totalCVIs: response.commerciaux_actifs?.total || 0,
+          activeCVIs: response.commerciaux_actifs?.actifs_current_month || 0,
+          totalSalesPoints: response.visited_pdv?.total_pdv || 0,
+          visitedToday: response.pdv_visited?.visited_current_month || 0,
+          averageVisitTime:
+            response.average_visit_duration?.average_duration_current_month ||
+            0,
+          // totalZones: formattedZones.length || 0,
+          completionRate:
+            response.visited_pdv?.percentage_visited_current_month || 0,
+          scheduledVisits:
+            chartData.reduce((sum, item) => sum + item.visits, 0) || 0,
+          upcomingDeadline: "15/05/2025", // This should come from API if available
         });
-
-        setPerformanceData([
-          { month: "Jan", visits: 420, target: 400 },
-          { month: "Feb", visits: 450, target: 450 },
-          { month: "Mar", visits: 480, target: 500 },
-          { month: "Apr", visits: 520, target: 550 },
-          { month: "May", visits: 580, target: 600 },
-          { month: "Jun", visits: 620, target: 650 },
-        ]);
       } catch (err) {
         setError("Erreur lors du chargement des données");
         console.error(err);
@@ -73,7 +117,66 @@ const DashboardPage = () => {
     };
 
     fetchDashboardData();
-  }, [get]);
+  }, [pdvPage, pdvPageSize]);
+
+  // Load more PDVs when needed (for infinite scrolling)
+  const loadMorePDVs = () => {
+    setPdvPage((prev) => prev + 1);
+  };
+
+  // Memoized PDVs data for map to improve performance
+  const mapSalesPoints = useMemo(() => {
+    // Limit the number of points shown on the map for performance
+    const maxPointsToShow = 200;
+
+    // If we have too many points, sample them
+    if (pdvsData.length > maxPointsToShow) {
+      // Sample every nth point
+      const n = Math.ceil(pdvsData.length / maxPointsToShow);
+      return pdvsData
+        .filter((_, index) => index % n === 0)
+        .map((pdv) => ({
+          id: pdv.id,
+          name: pdv.name || "PDV",
+          latitude: pdv.latitude,
+          longitude: pdv.longitude,
+          city: pdv.commune,
+        }));
+    }
+
+    // Otherwise, return all points
+    return pdvsData.map((pdv) => ({
+      id: pdv.id,
+      name: pdv.name || "PDV",
+      latitude: pdv.latitude,
+      longitude: pdv.longitude,
+      city: pdv.commune,
+    }));
+  }, [pdvsData]);
+
+  // Get recent visits from dashboard stats
+  const getRecentVisits = () => {
+    if (
+      !dashboardStats ||
+      !dashboardStats.last_week_visits ||
+      !dashboardStats.last_week_visits.visits
+    ) {
+      return [];
+    }
+
+    return dashboardStats.last_week_visits.visits.map((visit) => ({
+      id: visit.id,
+      type: "visit",
+      user: visit.agent_email,
+      time: new Date(visit.visit_time).toLocaleTimeString("fr-FR", {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      salesPoint: visit.commune_name,
+      status: "completed",
+      duration: visit.duration ? `${visit.duration} min` : "N/A",
+    }));
+  };
 
   if (loading) {
     return (
@@ -94,53 +197,212 @@ const DashboardPage = () => {
     );
   }
 
-  // Sample zone data for map preview
-  const sampleZones = algerianZones;
-
-  // Sample sales points for map
-  const sampleSalesPoints = salespointsInZones;
-
   return (
     <div className="p-4">
       <h1 className="text-2xl font-semibold text-gray-900">Tableau de bord</h1>
       <p className="mt-1 text-sm text-gray-500">
-        Bienvenue, {currentUser?.name || "Utilisateur"} - Aperçu de l activité
-        des commerciaux itinérants
+        Bienvenue, {currentUser?.name || "Utilisateur"} -
+        {isAdmin
+          ? "Aperçu de l'activité des commerciaux itinérants sur l'ensemble du système"
+          : "Aperçu de l'activité des commerciaux itinérants dans vos wilayas"}
       </p>
 
-      {/* Stats overview */}
+      {/* Upcoming deadline alert */}
+      <div className="mt-4 p-4 rounded-md bg-yellow-50 border border-yellow-200">
+        <div className="flex">
+          <div className="flex-shrink-0">
+            <CalendarIcon
+              className="h-5 w-5 text-yellow-600"
+              aria-hidden="true"
+            />
+          </div>
+          <div className="ml-3">
+            <h3 className="text-sm font-medium text-yellow-800">
+              Prochaine échéance
+            </h3>
+            <div className="mt-2 text-sm text-yellow-700">
+              <p>
+                Les planifications de visite doivent être complétées avant le{" "}
+                {stats.upcomingDeadline}
+              </p>
+            </div>
+            <div className="mt-4">
+              <div className="-mx-2 -my-1.5 flex">
+                <Link
+                  to="/planning"
+                  className="ml-3 rounded-md bg-yellow-100 px-2 py-1.5 text-sm font-medium text-yellow-800 hover:bg-yellow-200 focus:outline-none focus:ring-2 focus:ring-yellow-600 focus:ring-offset-2 focus:ring-offset-yellow-50"
+                >
+                  Voir les planifications
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats overview - using data from dashboardStats API */}
       <div className="grid grid-cols-1 gap-5 mt-6 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Commerciaux Actifs"
-          value={stats.activeCVIs}
-          total={stats.totalCVIs}
+          value={dashboardStats?.commerciaux_actifs?.actifs_current_month || 0}
+          total={dashboardStats?.commerciaux_actifs?.total || 0}
           icon={UsersIcon}
           color="blue"
-          trend={5}
+          trend={dashboardStats?.commerciaux_actifs?.percentage_change || 0}
         />
         <StatCard
           title="Points de Vente Visités"
-          value={stats.visitedToday}
-          total={stats.totalSalesPoints}
+          value={dashboardStats?.pdv_visited?.visited_current_month || 0}
+          total={dashboardStats?.pdv_visited?.total_pdv || 0}
           icon={MapPinIcon}
           color="green"
-          trend={12}
+          trend={dashboardStats?.pdv_visited?.percentage_change || 0}
         />
         <StatCard
-          title="Durée Moyenne Visite"
-          value={`${stats.averageVisitTime} min`}
+          title="Temps Moyen de Visite"
+          value={
+            dashboardStats?.average_visit_duration
+              ?.average_duration_current_month || 0
+          }
+          unit="min"
           icon={ClockIcon}
           color="purple"
-          trend={-2}
+          trend={dashboardStats?.average_visit_duration?.percentage_change || 0}
         />
         <StatCard
-          title="Taux de Prospection"
-          value={`${stats.prospectionRate}%`}
-          icon={ArrowTrendingUpIcon}
+          title="Taux de Couverture"
+          value={
+            dashboardStats?.visited_pdv?.percentage_visited_current_month || 0
+          }
+          unit="%"
+          icon={MapIcon}
           color="yellow"
-          trend={8}
+          trend={dashboardStats?.visited_pdv?.percentage_change || 0}
         />
       </div>
+
+      {/* Manager-specific wilayas section */}
+      {!isAdmin && managedWilayas.length > 0 && (
+        <div className="mt-8">
+          <h2 className="text-lg font-medium text-gray-900 mb-4">
+            Wilayas gérées
+          </h2>
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {managedWilayas.map((wilaya) => (
+              <div
+                key={wilaya.id}
+                className="bg-white rounded-lg shadow overflow-hidden"
+              >
+                <div className="p-5">
+                  <div className="flex items-center">
+                    <div className="flex-shrink-0 bg-indigo-100 rounded-md p-3">
+                      <BuildingOfficeIcon className="h-6 w-6 text-indigo-600" />
+                    </div>
+                    <div className="ml-5 w-0 flex-1">
+                      <h3 className="text-lg font-medium text-gray-900">
+                        {wilaya.name}
+                      </h3>
+                    </div>
+                  </div>
+                  <div className="mt-4 grid grid-cols-3 gap-4">
+                    <div className="text-center">
+                      <span className="block text-2xl font-semibold text-gray-900">
+                        {wilaya.zonesCount}
+                      </span>
+                      <span className="block text-sm text-gray-500">Zones</span>
+                    </div>
+                    <div className="text-center">
+                      <span className="block text-2xl font-semibold text-gray-900">
+                        {wilaya.cvisCount}
+                      </span>
+                      <span className="block text-sm text-gray-500">CVIs</span>
+                    </div>
+                    <div className="text-center">
+                      <span className="block text-2xl font-semibold text-gray-900">
+                        {wilaya.pdvCount}
+                      </span>
+                      <span className="block text-sm text-gray-500">PDVs</span>
+                    </div>
+                  </div>
+                </div>
+                <div className="bg-gray-50 px-5 py-3">
+                  <div className="text-sm">
+                    <a
+                      href={`/wilayas/${wilaya.id}`}
+                      className="font-medium text-indigo-600 hover:text-indigo-500"
+                    >
+                      Voir détails
+                    </a>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Pending assignments section for managers */}
+      {!isAdmin && pendingSchedules.length > 0 && (
+        <div className="mt-8">
+          <h2 className="text-lg font-medium text-gray-900 mb-4">
+            Planifications en attente
+          </h2>
+          <div className="bg-white shadow overflow-hidden sm:rounded-lg">
+            <ul className="divide-y divide-gray-200">
+              {pendingSchedules.map((schedule) => (
+                <li
+                  key={schedule.id}
+                  className="px-4 py-4 sm:px-6 hover:bg-gray-50"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center">
+                      <div className="flex-shrink-0">
+                        <CalendarIcon className="h-8 w-8 text-gray-400" />
+                      </div>
+                      <div className="ml-4">
+                        <h4 className="text-lg font-medium text-gray-900">
+                          {schedule.zone}
+                        </h4>
+                        <p className="text-sm text-gray-500">
+                          Échéance: {schedule.deadline}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center">
+                      <span
+                        className={`px-2 py-1 text-xs rounded-full ${
+                          schedule.status === "pending"
+                            ? "bg-yellow-100 text-yellow-800"
+                            : "bg-gray-100 text-gray-800"
+                        }`}
+                      >
+                        {schedule.status === "pending"
+                          ? "En attente"
+                          : "Brouillon"}
+                      </span>
+                      <button className="ml-4 px-3 py-1 text-sm text-white bg-green-600 rounded-md hover:bg-green-700">
+                        Planifier
+                      </button>
+                    </div>
+                  </div>
+                  <div className="mt-2 sm:flex sm:justify-between">
+                    <div className="sm:flex">
+                      <p className="flex items-center text-sm text-gray-500">
+                        <UserCircleIcon className="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" />
+                        {schedule.cviCount} CVIs à assigner
+                      </p>
+                      <p className="mt-2 flex items-center text-sm text-gray-500 sm:mt-0 sm:ml-6">
+                        <MapPinIcon className="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" />
+                        {schedule.pdvCount} points de vente
+                      </p>
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
 
       {/* Charts and activity section */}
       <div className="grid grid-cols-1 gap-6 mt-8 lg:grid-cols-3">
@@ -156,7 +418,7 @@ const DashboardPage = () => {
           </div>
         </div>
 
-        {/* Recent activity feed */}
+        {/* Recent activity feed - now using API data */}
         <div className="bg-white rounded-lg shadow">
           <div className="px-4 py-5 border-b border-gray-200 sm:px-6 flex justify-between items-center">
             <h3 className="text-lg font-medium leading-6 text-gray-900">
@@ -172,101 +434,157 @@ const DashboardPage = () => {
             )}
           </div>
           <div className="p-4">
-            <ActivityFeed activities={recentActivities || []} />
+            <ActivityFeed
+              activities={
+                dashboardStats?.last_week_visits?.visits?.length > 0
+                  ? getRecentVisits()
+                  : recentActivities || []
+              }
+            />
           </div>
         </div>
       </div>
 
-      {/* Zone Coverage Section */}
-      <div className="grid grid-cols-1 gap-6 mt-8 lg:grid-cols-2">
-        <div className="bg-white rounded-lg shadow">
-          <div className="px-4 py-5 border-b border-gray-200 sm:px-6">
-            <h3 className="text-lg font-medium leading-6 text-gray-900">
-              Couverture des Zones
-            </h3>
-          </div>
-          <div className="p-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {sampleZones.map((zone) => (
-                <div
-                  key={zone.id}
-                  className="border rounded-lg p-4 hover:shadow-md transition-shadow"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div
-                        className="h-4 w-4 rounded-full"
-                        style={{ backgroundColor: zone.color }}
-                      ></div>
-                      <h4 className="ml-2 text-lg font-medium">{zone.label}</h4>
-                    </div>
-                    <ChartBarIcon className="h-5 w-5 text-gray-400" />
-                  </div>
-                  <p className="mt-1 text-sm text-gray-500">
-                    Responsable: {zone.manager}
-                  </p>
-                  <div className="mt-2 flex items-center">
-                    <div className="w-full bg-gray-200 rounded h-2">
-                      <div
-                        className="h-2 rounded bg-green-500"
-                        style={{ width: "75%" }}
-                      ></div>
-                    </div>
-                    <span className="ml-2 text-xs text-gray-500">75%</span>
-                  </div>
-                  <div className="mt-2 flex justify-between text-xs text-gray-500">
-                    <span>150 points de vente</span>
-                    <span>112 visités cette semaine</span>
-                  </div>
-                </div>
-              ))}
+      {/* Admin-specific sections */}
+      { (
+        <div className="grid grid-cols-1 gap-6 mt-8 lg:grid-cols-2">
+          {/* Manager Assignment */}
+          <div className="bg-white rounded-lg shadow">
+            <div className="px-4 py-5 border-b border-gray-200 sm:px-6">
+              <h3 className="text-lg font-medium leading-6 text-gray-900">
+                Gestionnaires de Wilayas
+              </h3>
+            </div>
+            <div className="p-4">
+              <div className="overflow-hidden shadow ring-1 ring-black ring-opacity-5 rounded-lg mb-4">
+                <table className="min-w-full divide-y divide-gray-300">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      <th
+                        scope="col"
+                        className="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-gray-900 sm:pl-6"
+                      >
+                        Gestionnaire
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                      >
+                        Wilaya
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                      >
+                        Zones
+                      </th>
+                      <th
+                        scope="col"
+                        className="px-3 py-3.5 text-left text-sm font-semibold text-gray-900"
+                      >
+                        CVIs
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-200 bg-white">
+                    <tr>
+                      <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                        Ahmed Mansouri
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                        Alger
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                        5
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                        15
+                      </td>
+                    </tr>
+                    <tr>
+                      <td className="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-gray-900 sm:pl-6">
+                        Karim Benali
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                        Oran
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                        4
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-4 text-sm text-gray-500">
+                        12
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div className="text-right">
+                <button className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                  Gérer les affectations
+                </button>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Alerts Section */}
-        <div className="bg-white rounded-lg shadow">
-          <div className="px-4 py-5 border-b border-gray-200 sm:px-6">
-            <h3 className="text-lg font-medium leading-6 text-gray-900">
-              Alertes
-            </h3>
-          </div>
-          <div className="p-4">
-            {alerts && alerts.length > 0 ? (
-              <div className="divide-y divide-gray-200">
-                {alerts.slice(0, 5).map((alert) => (
-                  <div key={alert.id} className="py-3 flex">
-                    <ExclamationCircleIcon className="h-5 w-5 text-red-500 flex-shrink-0 mt-1" />
-                    <div className="ml-3">
-                      <p className="text-sm font-medium text-gray-900">
-                        {alert.user}
-                      </p>
-                      <p className="text-sm text-gray-500">
-                        {alert.time} -{" "}
-                        {alert.message ||
-                          `Alerte: ${
-                            alert.type === "alert"
-                              ? alert.message
-                              : alert.salesPoint
-                          }`}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-6">
-                <ExclamationCircleIcon className="mx-auto h-10 w-10 text-gray-400" />
-                <p className="mt-2 text-sm text-gray-500">
-                  Aucune alerte pour le moment
+          {/* Zone Generation */}
+          {/* <div className="bg-white rounded-lg shadow">
+            <div className="px-4 py-5 border-b border-gray-200 sm:px-6">
+              <h3 className="text-lg font-medium leading-6 text-gray-900">
+                Génération de Zones
+              </h3>
+            </div>
+            <div className="p-4">
+              <div className="space-y-4">
+                <p className="text-sm text-gray-600">
+                  Générez des zones commerciales optimisées basées sur
+                  l'algorithme de machine learning.
                 </p>
+                <div className="flex items-center">
+                  <select className="block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-green-500 focus:border-green-500 sm:text-sm rounded-md mr-4">
+                    <option>Sélectionner une wilaya</option>
+                    <option>Alger</option>
+                    <option>Oran</option>
+                    <option>Constantine</option>
+                    <option>Blida</option>
+                  </select>
+                  <button className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                    Générer
+                  </button>
+                </div>
+                <div className="border-t border-gray-200 pt-4 mt-4">
+                  <h4 className="text-sm font-medium text-gray-700 mb-2">
+                    Dernières générations
+                  </h4>
+                  <ul className="divide-y divide-gray-200">
+                    <li className="py-3 flex justify-between text-sm">
+                      <p className="text-gray-600">Alger (5 zones)</p>
+                      <p className="text-gray-500">28/04/2025</p>
+                    </li>
+                    <li className="py-3 flex justify-between text-sm">
+                      <p className="text-gray-600">Blida (3 zones)</p>
+                      <p className="text-gray-500">24/04/2025</p>
+                    </li>
+                  </ul>
+                </div>
               </div>
-            )}
+            </div>
+          </div> */}
+          <div className="bg-white rounded-lg shadow col-span-2">
+            <ZoneGenerator
+              onZonesGenerated={(result) => {
+                // Refresh zones data after generation
+                if (result && result.success) {
+                  // You could trigger a refresh of your zones data here
+                  // For example, if you have a fetchZonesData function:
+                  // fetchZonesData();
+                }
+              }}
+            />
           </div>
         </div>
-      </div>
+      )}
 
-      {/* Map section */}
+      {/* Map section - Virtualized/optimized for performance */}
       <div className="mt-8">
         <div className="bg-white rounded-lg shadow">
           <div className="px-4 py-5 border-b border-gray-200 sm:px-6">
@@ -275,12 +593,16 @@ const DashboardPage = () => {
             </h3>
           </div>
           <div className="p-4">
-            <div className="h-96">
+            <div style={{ height: "32rem" }}>
+              {" "}
+              {/* Custom height using inline style */}
               <MapComponent
-                salesPoints={sampleSalesPoints}
-                zones={sampleZones}
+                salesPoints={mapSalesPoints}
+                zones={zonesData}
                 paths={[]}
-              />
+                role={currentUser.role}
+                userWilaya={currentUser.wilaya}
+              />f
             </div>
             <div className="mt-4 text-right">
               <a
@@ -293,6 +615,18 @@ const DashboardPage = () => {
           </div>
         </div>
       </div>
+
+      {/* Load more data indicator/button */}
+      {pdvTotal > pdvsData.length && (
+        <div className="mt-4 flex justify-center">
+          <button
+            onClick={loadMorePDVs}
+            className="px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"
+          >
+            Charger plus de données
+          </button>
+        </div>
+      )}
     </div>
   );
 };

@@ -17,6 +17,7 @@ import {
   MagnifyingGlassCircleIcon,
   Cog6ToothIcon,
 } from "@heroicons/react/24/outline";
+import { CalendarIcon } from "@heroicons/react/24/solid";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -36,11 +37,18 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
       visible: true, // Visible to all roles
     },
     {
+      name: "Planification",
+      href: "/planning",
+      icon: CalendarIcon,
+      current: location.pathname === "/planning",
+      visible: isAdmin() || isManager(), 
+    },
+    {
       name: "Commerciaux",
       href: "/cvi",
       icon: UsersIcon,
       current: location.pathname.startsWith("/cvi"),
-      visible: isAdmin() || isManager(), // Only admin and manager
+      visible: isAdmin() || isManager(), 
     },
     {
       name: "Carte en temps réel",
@@ -148,9 +156,9 @@ const Sidebar = ({ open, setOpen, collapsed, setCollapsed }) => {
                   src="/ATM_Mobilis.svg.png"
                   alt="ATM Mobilis"
                 />
-                <span className="ml-2 text-xl font-semibold text-green-600">
+                {/* <span className="ml-2 text-xl font-semibold text-green-600">
                   Mobilis
-                </span>
+                </span> */}
               </div>
               <div className="flex-1 h-0 mt-5 overflow-y-auto">
                 <nav className="px-2 space-y-1">

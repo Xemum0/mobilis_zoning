@@ -50,74 +50,41 @@ const CviList = () => {
     const fetchCvis = async () => {
       setLoading(true);
       try {
-        // In a real application, you would fetch from your API
-        await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate network delay
+        const token = localStorage.getItem('accessToken');
+        if (!token) {
+          throw new Error('No access token found');
+        }
 
-        // Mock data
-        const mockCvis = [
-          {
-            id: 1,
-            name: "Ahmed Boumlik",
-            email: "ahmed.boumlik@mobilis.dz",
-            phone: "0555123456",
-            zone: "Zone 1",
-            status: "active",
-            visitTarget: 15,
-            visitsCompleted: 12,
-            lastActive: "10:45",
-            performance: 85,
-          },
-          {
-            id: 2,
-            name: "Karim Benzarti",
-            email: "karim.benzarti@mobilis.dz",
-            phone: "0555789012",
-            zone: "Zone 2",
-            status: "active",
-            visitTarget: 18,
-            visitsCompleted: 10,
-            lastActive: "10:30",
-            performance: 70,
-          },
-          {
-            id: 3,
-            name: "Leila Bouaziz",
-            email: "leila.bouaziz@mobilis.dz",
-            phone: "0555345678",
-            zone: "Zone 3",
-            status: "inactive",
-            visitTarget: 12,
-            visitsCompleted: 3,
-            lastActive: "09:15",
-            performance: 45,
-          },
-          {
-            id: 4,
-            name: "Sofiane Feghouli",
-            email: "sofiane.feghouli@mobilis.dz",
-            phone: "0555901234",
-            zone: "Zone 1",
-            status: "break",
-            visitTarget: 15,
-            visitsCompleted: 8,
-            lastActive: "10:20",
-            performance: 75,
-          },
-          {
-            id: 5,
-            name: "Selma Rahmi",
-            email: "selma.rahmi@mobilis.dz",
-            phone: "0555567890",
-            zone: "Zone 4",
-            status: "active",
-            visitTarget: 12,
-            visitsCompleted: 11,
-            lastActive: "10:40",
-            performance: 92,
-          },
-        ];
+        const response = await fetch('api/GetUsers', {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
 
-        setCvis(mockCvis);
+        if (!response.ok) {
+          throw new Error('Failed to fetch users');
+        }
+
+        const data = await response.json();
+        
+        // Filter for agents only and map to match the required structure
+        const agentCvis = data.users
+          .filter(user => user.role === 'agent')
+          .map(user => ({
+            id: user.id,
+            name: `${user.first_name || ''} ${user.last_name || ''}`.trim() || 'Agent',
+            email: user.email,
+            phone: user.phone,
+            zone: user.wilaya || 'Unknown',
+            status: user.status || 'active', // Default to active if status is null
+            visitTarget: 15, // Static value as per original mock
+            visitsCompleted: Math.floor(Math.random() * 15), // Random for demo
+            lastActive: user.last_seen ? new Date(user.last_seen).toLocaleTimeString() : 'N/A',
+            performance: Math.floor(Math.random() * 100) // Random for demo
+          }));
+
+        setCvis(agentCvis);
       } catch (err) {
         setError("Erreur lors du chargement des données");
         console.error(err);
@@ -129,15 +96,11 @@ const CviList = () => {
     fetchCvis();
   }, []);
 
+  // Rest of the code remains the same
   // Filter and search functions
   const filteredCvis = cvis.filter((cvi) => {
-    // Apply status filter
     if (filterStatus !== "all" && cvi.status !== filterStatus) return false;
-
-    // Apply zone filter
     if (filterZone !== "all" && cvi.zone !== filterZone) return false;
-
-    // Apply search term
     if (searchTerm) {
       const search = searchTerm.toLowerCase();
       return (
@@ -147,11 +110,9 @@ const CviList = () => {
         cvi.zone.toLowerCase().includes(search)
       );
     }
-
     return true;
   });
 
-  // Handle select all checkbox
   const handleSelectAll = (e) => {
     if (e.target.checked) {
       setSelectedRows(filteredCvis.map((cvi) => cvi.id));
@@ -160,7 +121,6 @@ const CviList = () => {
     }
   };
 
-  // Handle individual row selection
   const handleSelectRow = (e, id) => {
     if (e.target.checked) {
       setSelectedRows([...selectedRows, id]);
@@ -169,7 +129,6 @@ const CviList = () => {
     }
   };
 
-  // Get available zones for filter
   const availableZones = ["all", ...new Set(cvis.map((cvi) => cvi.zone))];
 
   if (loading) {
@@ -207,7 +166,6 @@ const CviList = () => {
       {/* Filters */}
       <div className="bg-gray-50 px-4 py-3 border-b border-gray-200">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          {/* Search */}
           <div className="w-full md:w-auto">
             <div className="relative">
               <input
@@ -236,7 +194,6 @@ const CviList = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {/* Status filter */}
             <div>
               <select
                 value={filterStatus}
@@ -249,8 +206,6 @@ const CviList = () => {
                 <option value="break">En pause</option>
               </select>
             </div>
-
-            {/* Zone filter */}
             <div>
               <select
                 value={filterZone}
@@ -267,8 +222,6 @@ const CviList = () => {
                   ))}
               </select>
             </div>
-
-            {/* Action buttons */}
             <div className="flex items-center gap-2">
               <button
                 className="inline-flex items-center p-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500"

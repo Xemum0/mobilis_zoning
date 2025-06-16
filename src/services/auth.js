@@ -1,8 +1,6 @@
+// src/services/auth.js
 import api from './api';
 
-/**
- * Authentication service for user login, registration, and password reset
- */
 const authService = {
   /**
    * Login a user with email and password
@@ -12,128 +10,89 @@ const authService = {
    */
   login: async (email, password) => {
     try {
-      const response = await api.post('/auth/login', { email, password });
-      return response;
+      const response = await api.post('/login/', { email, password });
+      if (response.access) {
+        localStorage.setItem("token", response.access);
+        return { success: true, token: response.access };
+      }
+      throw new Error('No token received');
     } catch (error) {
+      console.error('Login error:', error);
       throw error;
     }
   },
 
   /**
    * Register a new user
-   * @param {object} userData User data including name, email, password, etc.
+   * @param {object} userData User data (email, phone, password, role, wilaya, manager)
    * @returns {Promise<object>} Registration response
    */
   register: async (userData) => {
     try {
-      const response = await api.post('/auth/register', userData);
-      return response;
+      return await api.post('/signup/', userData);
     } catch (error) {
+      console.error('Registration error:', error);
       throw error;
     }
   },
 
   /**
-   * Send a password reset request
-   * @param {string} email User's email
-   * @returns {Promise<object>} Password reset response
+   * Get all users (admin only)
+   * @returns {Promise<Array>} List of users
    */
-  forgotPassword: async (email) => {
+  getUsers: async () => {
     try {
-      const response = await api.post('/auth/forgot-password', { email });
-      return response;
+      return await api.get('/get_users/');
     } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Reset password with token
-   * @param {string} token Reset token
-   * @param {string} password New password
-   * @returns {Promise<object>} Password reset response
-   */
-  resetPassword: async (token, password) => {
-    try {
-      const response = await api.post('/auth/reset-password', { token, password });
-      return response;
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Get current user profile
-   * @returns {Promise<object>} User profile data
-   */
-  getUserProfile: async () => {
-    try {
-      const response = await api.get('/auth/me');
-      return response;
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Update user profile
-   * @param {object} profileData Updated profile data
-   * @returns {Promise<object>} Updated user profile
-   */
-  updateProfile: async (profileData) => {
-    try {
-      const response = await api.put('/auth/profile', profileData);
-      return response;
-    } catch (error) {
-      throw error;
-    }
-  },
-
-  /**
-   * Change user password
-   * @param {string} currentPassword Current password
-   * @param {string} newPassword New password
-   * @returns {Promise<object>} Password change response
-   */
-  changePassword: async (currentPassword, newPassword) => {
-    try {
-      const response = await api.post('/auth/change-password', {
-        currentPassword,
-        newPassword
-      });
-      return response;
-    } catch (error) {
+      console.error('Get users error:', error);
       throw error;
     }
   },
 
   /**
    * Logout the current user
-   * @returns {Promise<object>} Logout response
    */
-  logout: async () => {
+  logout: () => {
+    localStorage.removeItem("token");
+  },
+
+  /**
+   * Check if user is authenticated
+   * @returns {boolean} Authentication status
+   */
+  isAuthenticated: () => {
+    const token = localStorage.getItem("token");
+    if (!token) return false;
+
     try {
-      const response = await api.post('/auth/logout');
-      return response;
-    } catch (error) {
-      // Silent error for logout as we want to remove the token anyway
-      console.error('Logout error:', error);
-      // Return a mock successful response
-      return { success: true };
+      // Check token expiration
+      const decoded = JSON.parse(atob(token.split('.')[1]));
+      const currentTime = Date.now() / 1000;
+      return decoded.exp > currentTime;
+    } catch (e) {
+      console.error('Token validation error:', e);
+      return false;
     }
   },
 
   /**
-   * Verify email address with verification token
-   * @param {string} token Verification token
-   * @returns {Promise<object>} Verification response
+   * Get current user info from token
+   * @returns {object|null} User info or null if not authenticated
    */
-  verifyEmail: async (token) => {
+  getCurrentUser: () => {
+    const token = localStorage.getItem("token");
+    if (!token) return null;
+
     try {
-      const response = await api.post('/auth/verify-email', { token });
-      return response;
-    } catch (error) {
-      throw error;
+      // Decode token
+      const decoded = JSON.parse(atob(token.split('.')[1]));
+      return {
+        id: decoded.user_id,
+        role: decoded.role
+      };
+    } catch (e) {
+      console.error('Token decoding error:', e);
+      return null;
     }
   }
 };

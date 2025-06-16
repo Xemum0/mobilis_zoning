@@ -69,12 +69,6 @@ const useAuth = () => {
     return auth.isManager();
   };
 
-  /**
-   * Check if user has supervisor role
-   */
-  const isSupervisor = () => {
-    return auth.isSupervisor();
-  };
 
   /**
    * Check if current route requires authentication

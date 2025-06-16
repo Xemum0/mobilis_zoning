@@ -5,14 +5,19 @@ const api = {
   /**
    * Base URL for API requests
    */
-  baseUrl: import.meta.env.VITE_API_URL || "",
+  baseUrl: "/api", // Use the proxy prefix
 
   /**
    * Get auth token from local storage
-   * @returns {string|null} Auth token
+   * @returns {string} Auth token
+   * @throws {Error} If no token is found
    */
   getToken() {
-    return localStorage.getItem("token");
+    const storedToken = localStorage.getItem("accessToken");
+    if (!storedToken) {
+      throw new Error("Authentication required - no access token found");
+    }
+    return storedToken;
   },
 
   /**
@@ -21,55 +26,12 @@ const api = {
    * @returns {Object} Headers object
    */
   headers(customHeaders = {}) {
-    const token = this.getToken();
+    let token = this.getToken();
     return {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      Authorization: `Bearer ${token}`,
       ...customHeaders,
     };
-  },
-
-  /**
-   * Handle API response
-   * @param {Response} response Fetch response object
-   * @returns {Promise<any>} Parsed response data
-   */
-  async handleResponse(response) {
-    // Check for successful response
-    if (!response.ok) {
-      // Try to parse error response
-      let errorData;
-      try {
-        errorData = await response.json();
-      } catch (e) {
-        // If response is not JSON, use status text
-        throw new Error(response.statusText);
-      }
-
-      // Handle authentication errors
-      if (response.status === 401) {
-        // Clear token if unauthorized
-        localStorage.removeItem("token");
-      }
-
-      // Throw error with message from API if available
-      throw new Error(
-        errorData.message || `Erreur ${response.status}: ${response.statusText}`
-      );
-    }
-
-    // Check if response is empty
-    if (response.status === 204) {
-      return null;
-    }
-
-    // Parse response as JSON
-    try {
-      return await response.json();
-    } catch (e) {
-      // Return raw response if not JSON
-      return response.text();
-    }
   },
 
   /**
@@ -79,13 +41,57 @@ const api = {
    * @returns {Promise<any>} Response data
    */
   async get(endpoint, options = {}) {
-    const url = `${this.baseUrl}${endpoint}`;
-    const response = await fetch(url, {
-      method: "GET",
-      headers: this.headers(options.headers),
-      ...options,
-    });
-    return this.handleResponse(response);
+    try {
+      const url = `${this.baseUrl}${endpoint}`;
+
+      const response = await fetch(url, {
+        method: "GET",
+        headers: this.headers(options.headers),
+        ...options,
+      });
+
+      if (!response.ok) {
+        let errorData;
+        try {
+          errorData = await response.text(); // Get the response as text first
+          console.log(`Error response: ${errorData}`); // Log the error response
+          // Try to parse as JSON if possible
+          try {
+            errorData = JSON.parse(errorData);
+          } catch (e) {
+            // If not JSON, keep as text
+          }
+        } catch (e) {
+          throw new Error(response.statusText);
+        }
+
+        if (response.status === 401) {
+          console.warn("Authentication error - token might be invalid");
+          localStorage.removeItem("accessToken");
+        }
+
+        throw new Error(
+          errorData.message ||
+            `Erreur ${response.status}: ${response.statusText}`
+        );
+      }
+
+      if (response.status === 204) {
+        return null;
+      }
+
+      const contentType = response.headers.get("content-type");
+
+      if (contentType && contentType.includes("application/json")) {
+        return await response.json();
+      } else {
+        const textData = await response.text();
+        return textData;
+      }
+    } catch (error) {
+      console.error(`GET request failed: ${endpoint}`, error);
+      throw error;
+    }
   },
 
   /**
@@ -96,14 +102,135 @@ const api = {
    * @returns {Promise<any>} Response data
    */
   async post(endpoint, data, options = {}) {
-    const url = `${this.baseUrl}${endpoint}`;
-    const response = await fetch(url, {
-      method: "POST",
-      headers: this.headers(options.headers),
-      body: JSON.stringify(data),
-      ...options,
-    });
-    return this.handleResponse(response);
+    try {
+      const url = `${this.baseUrl}${endpoint}`;
+      console.log(`POST request to: ${url}`, this.headers(options.headers)); // Log the URL
+      const response = await fetch(url, {
+        method: "POST",
+        headers: this.headers(options.headers),
+        body: JSON.stringify(data),
+        ...options,
+      });
+
+      console.log(`Response status: ${response.status}`); // Log the response status
+      if (!response.ok) {
+        let errorData;
+        try {
+          errorData = await response.text(); // Get the response as text first
+          console.log(`Error response: ${errorData}`); // Log the error response
+          // Try to parse as JSON if possible
+          try {
+            errorData = JSON.parse(errorData);
+          } catch (e) {
+            // If not JSON, keep as text
+          }
+        } catch (e) {
+          throw new Error(response.statusText);
+        }
+
+        if (response.status === 401) {
+          console.warn("Authentication error - token might be invalid");
+          localStorage.removeItem("accessToken");
+        }
+
+        throw new Error(
+          errorData.message ||
+            `Erreur ${response.status}: ${response.statusText}`
+        );
+      }
+
+      if (response.status === 204) {
+        return null;
+      }
+
+      const contentType = response.headers.get("content-type");
+
+      if (contentType && contentType.includes("application/json")) {
+        const jsonData = await response.json();
+        console.log(`Response data:`, jsonData); // Log the JSON data
+        return jsonData;
+      } else {
+        const textData = await response.text();
+        console.log(`Response text:`, textData); // Log the text data
+        return textData;
+      }
+    } catch (error) {
+      console.error(`POST request failed: ${endpoint}`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Make a POST request with FormData
+   * @param {string} endpoint API endpoint
+   * @param {FormData} formData FormData object
+   * @param {Object} options Fetch options
+   * @returns {Promise<any>} Response data
+   */
+  async postFormData(endpoint, formData, options = {}) {
+    try {
+      const url = `${this.baseUrl}${endpoint}`;
+      const token = this.getToken();
+
+      const headers = {
+        Authorization: `Bearer ${token}`,
+        ...options.headers,
+      };
+
+      const response = await fetch(url, {
+        method: "POST",
+        headers,
+        body: formData,
+        ...options,
+      });
+
+      console.log(`Response status: ${response.status}`); // Log the response status
+
+      if (!response.ok) {
+        let errorData;
+        try {
+          errorData = await response.text(); // Get the response as text first
+          console.log(`Error response: ${errorData}`); // Log the error response
+          // Try to parse as JSON if possible
+          try {
+            errorData = JSON.parse(errorData);
+          } catch (e) {
+            // If not JSON, keep as text
+          }
+        } catch (e) {
+          throw new Error(response.statusText);
+        }
+
+        if (response.status === 401) {
+          console.warn("Authentication error - token might be invalid");
+          localStorage.removeItem("accessToken");
+        }
+
+        throw new Error(
+          errorData.message ||
+            `Erreur ${response.status}: ${response.statusText}`
+        );
+      }
+
+      if (response.status === 204) {
+        return null;
+      }
+
+      const contentType = response.headers.get("content-type");
+
+      if (contentType && contentType.includes("application/json")) {
+        const jsonData = await response.json();
+        console.log(`Response data:`, jsonData); // Log the JSON data
+        return jsonData;
+      } else {
+        const textData = await response.text();
+        console.log(`Response text:`, textData); // Log the text data
+        return textData;
+      }
+    } catch (error) {
+      console.error(`FormData POST request failed: ${endpoint}`, error);
+      throw error;
+    }
   },
 
   /**
@@ -114,14 +241,63 @@ const api = {
    * @returns {Promise<any>} Response data
    */
   async put(endpoint, data, options = {}) {
-    const url = `${this.baseUrl}${endpoint}`;
-    const response = await fetch(url, {
-      method: "PUT",
-      headers: this.headers(options.headers),
-      body: JSON.stringify(data),
-      ...options,
-    });
-    return this.handleResponse(response);
+    try {
+      const url = `${this.baseUrl}${endpoint}`;
+      const response = await fetch(url, {
+        method: "PUT",
+        headers: this.headers(options.headers),
+        body: JSON.stringify(data),
+        ...options,
+      });
+
+      console.log(`Response status: ${response.status}`); // Log the response status
+
+      if (!response.ok) {
+        let errorData;
+        try {
+          errorData = await response.text(); // Get the response as text first
+          console.log(`Error response: ${errorData}`); // Log the error response
+          // Try to parse as JSON if possible
+          try {
+            errorData = JSON.parse(errorData);
+          } catch (e) {
+            // If not JSON, keep as text
+          }
+        } catch (e) {
+          throw new Error(response.statusText);
+        }
+
+        if (response.status === 401) {
+          console.warn("Authentication error - token might be invalid");
+          localStorage.removeItem("accessToken");
+        }
+
+        throw new Error(
+          errorData.message ||
+            `Erreur ${response.status}: ${response.statusText}`
+        );
+      }
+
+      if (response.status === 204) {
+        return null;
+      }
+
+      const contentType = response.headers.get("content-type");
+
+
+      if (contentType && contentType.includes("application/json")) {
+        const jsonData = await response.json();
+        console.log(`Response data:`, jsonData); // Log the JSON data
+        return jsonData;
+      } else {
+        const textData = await response.text();
+        console.log(`Response text:`, textData); // Log the text data
+        return textData;
+      }
+    } catch (error) {
+      console.error(`PUT request failed: ${endpoint}`, error);
+      throw error;
+    }
   },
 
   /**
@@ -131,59 +307,100 @@ const api = {
    * @returns {Promise<any>} Response data
    */
   async delete(endpoint, options = {}) {
-    const url = `${this.baseUrl}${endpoint}`;
-    const response = await fetch(url, {
-      method: "DELETE",
-      headers: this.headers(options.headers),
-      ...options,
-    });
-    return this.handleResponse(response);
-  },
+    try {
+      const url = `${this.baseUrl}${endpoint}`;
+      const response = await fetch(url, {
+        method: "DELETE",
+        headers: this.headers(options.headers),
+        ...options,
+      });
 
-  /**
-   * Upload file(s) using FormData
-   * @param {string} endpoint API endpoint
-   * @param {FormData} formData FormData object with files
-   * @param {Object} options Fetch options
-   * @returns {Promise<any>} Response data
-   */
-  async upload(endpoint, formData, options = {}) {
-    const url = `${this.baseUrl}${endpoint}`;
-    // Don't set Content-Type for file uploads, browser will set it with correct boundary
-    const headers = this.headers({});
-    delete headers["Content-Type"];
+      console.log(`Response status: ${response.status}`); // Log the response status
 
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        ...headers,
-        ...options.headers,
-      },
-      body: formData,
-      ...options,
-    });
-    return this.handleResponse(response);
+      if (!response.ok) {
+        let errorData;
+        try {
+          errorData = await response.text(); // Get the response as text first
+          console.log(`Error response: ${errorData}`); // Log the error response
+          // Try to parse as JSON if possible
+          try {
+            errorData = JSON.parse(errorData);
+          } catch (e) {
+            // If not JSON, keep as text
+          }
+        } catch (e) {
+          throw new Error(response.statusText);
+        }
+
+        if (response.status === 401) {
+          console.warn("Authentication error - token might be invalid");
+          localStorage.removeItem("accessToken");
+        }
+
+        throw new Error(
+          errorData.message ||
+            `Erreur ${response.status}: ${response.statusText}`
+        );
+      }
+
+      if (response.status === 204) {
+        return null;
+      }
+
+      const contentType = response.headers.get("content-type");
+
+      if (contentType && contentType.includes("application/json")) {
+        const jsonData = await response.json();
+        console.log(`Response data:`, jsonData); // Log the JSON data
+        return jsonData;
+      } else {
+        const textData = await response.text();
+        console.log(`Response text:`, textData); // Log the text data
+        return textData;
+      }
+    } catch (error) {
+      console.error(`DELETE request failed: ${endpoint}`, error);
+      throw error;
+    }
   },
 
   /**
    * Download a file
    * @param {string} endpoint API endpoint
    * @param {Object} options Fetch options
-   * @returns {Promise<Blob>} File blob
+   * @returns {Promise<Blob>} File as blob
    */
   async download(endpoint, options = {}) {
-    const url = `${this.baseUrl}${endpoint}`;
-    const response = await fetch(url, {
-      method: "GET",
-      headers: this.headers(options.headers),
-      ...options,
-    });
+    try {
+      const url = `${this.baseUrl}${endpoint}`;
+      const response = await fetch(url, {
+        method: options.method || "GET",
+        headers: this.headers(options.headers),
+        ...options,
+      });
 
-    if (!response.ok) {
-      throw new Error(`Erreur ${response.status}: ${response.statusText}`);
+      if (!response.ok) {
+        throw new Error(
+          `Download failed: ${response.status} ${response.statusText}`
+        );
+      }
+
+      return await response.blob();
+    } catch (error) {
+      console.error(`Download request failed: ${endpoint}`, error);
+      throw error;
     }
+  },
 
-    return response.blob();
+  /**
+   * Upload a file
+   * @param {string} endpoint API endpoint
+   * @param {FormData} formData FormData with file
+   * @param {Object} options Fetch options
+   * @returns {Promise<any>} Response data
+   */
+  async upload(endpoint, formData, options = {}) {
+    return this.postFormData(endpoint, formData, options);
   },
 };
 

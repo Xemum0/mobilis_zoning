@@ -20,7 +20,7 @@ const useApi = () => {
       setError(null);
 
       try {
-        const token = localStorage.getItem("token");
+        const token = localStorage.getItem("accessToken");
         const baseUrl = import.meta.env.VITE_API_URL || "";
         const url = `${baseUrl}${endpoint}`;
 
@@ -138,7 +138,7 @@ const useApi = () => {
     (endpoint, formData, options = {}) => {
       // Don't set Content-Type header for multipart/form-data
       // The browser will set it with the correct boundary
-      const token = localStorage.getItem("token");
+      const token = localStorage.getItem("accessToken");
       const headers = {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...options.headers,

@@ -123,131 +123,45 @@ const SalesPointsPage = () => {
       setError(null);
 
       try {
-        // In a real app, you would fetch data from the API
-        // const response = await api.get('/sales-points');
+        const accessToken = localStorage.getItem("accessToken");
 
-        // Mock data for demonstration
-        await new Promise((resolve) => setTimeout(resolve, 1000));
+        if (!accessToken) {
+          throw new Error("No access token found in localStorage");
+        }
 
-        const mockSalesPoints = [
-          {
-            id: 1,
-            name: "Mobilis Alger Centre",
-            address: "15 Rue Didouche Mourad, Alger",
-            phone: "023 12 34 56",
-            wilaya: "Alger",
-            commune: "Alger Centre",
-            zone: "Zone Centre",
-            status: "active",
-            lastVisit: "2025-03-15",
+        const response = await fetch("api/GetPdv", {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${accessToken}`,
+            "Content-Type": "application/json",
           },
-          {
-            id: 2,
-            name: "Mobilis Bab Ezzouar",
-            address: "Centre Commercial, Bab Ezzouar, Alger",
-            phone: "023 98 76 54",
-            wilaya: "Alger",
-            commune: "Bab Ezzouar",
-            zone: "Zone Est",
-            status: "active",
-            lastVisit: "2025-03-10",
-          },
-          {
-            id: 3,
-            name: "Mobilis Oran Centre",
-            address: "23 Boulevard Larbi Ben M'Hidi, Oran",
-            phone: "041 23 45 67",
-            wilaya: "Oran",
-            commune: "Oran Centre",
-            zone: "Zone Ouest",
-            status: "active",
-            lastVisit: "2025-03-12",
-          },
-          {
-            id: 4,
-            name: "Mobilis Constantine",
-            address: "7 Rue Ben Badis, Constantine",
-            phone: "031 45 67 89",
-            wilaya: "Constantine",
-            commune: "Constantine",
-            zone: "Zone Est",
-            status: "inactive",
-            lastVisit: "2025-02-20",
-          },
-          {
-            id: 5,
-            name: "Mobilis Annaba",
-            address: "12 Boulevard du Front de Mer, Annaba",
-            phone: "038 56 78 90",
-            wilaya: "Annaba",
-            commune: "Annaba",
-            zone: "Zone Est",
-            status: "active",
-            lastVisit: "2025-03-05",
-          },
-          {
-            id: 6,
-            name: "Mobilis Blida",
-            address: "5 Boulevard Abdelkader, Blida",
-            phone: "025 67 89 01",
-            wilaya: "Blida",
-            commune: "Blida",
-            zone: "Zone Centre",
-            status: "pending",
-            lastVisit: null,
-          },
-          {
-            id: 7,
-            name: "Mobilis Sétif",
-            address: "45 Rue des Frères Mokrane, Sétif",
-            phone: "036 78 90 12",
-            wilaya: "Sétif",
-            commune: "Sétif",
-            zone: "Zone Est",
-            status: "active",
-            lastVisit: "2025-03-01",
-          },
-          {
-            id: 8,
-            name: "Mobilis Tlemcen",
-            address: "8 Rue Larbi Ben M'Hidi, Tlemcen",
-            phone: "043 89 01 23",
-            wilaya: "Tlemcen",
-            commune: "Tlemcen",
-            zone: "Zone Ouest",
-            status: "active",
-            lastVisit: "2025-02-28",
-          },
-          {
-            id: 9,
-            name: "Mobilis Béjaïa",
-            address: "32 Avenue de la Liberté, Béjaïa",
-            phone: "034 90 12 34",
-            wilaya: "Béjaïa",
-            commune: "Béjaïa",
-            zone: "Zone Centre",
-            status: "inactive",
-            lastVisit: "2025-01-15",
-          },
-          {
-            id: 10,
-            name: "Mobilis Biskra",
-            address: "18 Rue Zighoud Youcef, Biskra",
-            phone: "033 01 23 45",
-            wilaya: "Biskra",
-            commune: "Biskra",
-            zone: "Zone Sud",
-            status: "active",
-            lastVisit: "2025-03-08",
-          },
-        ];
+        });
 
-        setSalesPoints(mockSalesPoints);
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // Map API response to the expected format
+        const mappedSalesPoints = data.pdvs.map((pdv) => ({
+          id: pdv.id,
+          name: pdv.name,
+          address: `${pdv.commune}, Alger`, // Assuming all are in Alger; adjust if API provides more details
+          phone: "023 12 34 56", // Hardcoded; replace with API data if available
+          wilaya: "Alger", // Hardcoded; replace with API data if available
+          commune: pdv.commune,
+          zone: pdv.zone || "Non assigné",
+          status: pdv.status === 1 ? "active" : "inactive",
+          lastVisit: "2025-03-15", // Hardcoded; replace with API data if available
+        }));
+
+        setSalesPoints(mappedSalesPoints);
         setResponsibleZones(
-          new Set(mockSalesPoints.map((point) => point.zone)).size
+          new Set(mappedSalesPoints.map((point) => point.zone)).size
         );
       } catch (err) {
-        setError("Erreur lors du chargement des données");
+        setError("Erreur lors du chargement des données: " + err.message);
         console.error(err);
       } finally {
         setLoading(false);
@@ -259,18 +173,15 @@ const SalesPointsPage = () => {
 
   // Filter data based on search term and filters
   const filteredData = salesPoints.filter((item) => {
-    // Apply search filter
     const matchesSearch =
       searchTerm === "" ||
       item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.phone.includes(searchTerm);
 
-    // Apply wilaya filter
     const matchesWilaya =
       filterWilaya === "all" || item.wilaya === filterWilaya;
 
-    // Apply status filter
     const matchesStatus =
       filterStatus === "all" || item.status === filterStatus;
 
@@ -297,9 +208,7 @@ const SalesPointsPage = () => {
       const reader = new FileReader();
       reader.onload = (e) => {
         const csvContent = e.target.result;
-        // Process CSV content here
         setCsvData(csvContent);
-        // Show input field to enter the number of responsible zones
         setShowResponsibleInput(true);
       };
       reader.readAsText(file);
@@ -436,13 +345,13 @@ const SalesPointsPage = () => {
       )}
 
       {/* Display number of responsible zones */}
-      <div className="mb-6">
+      {/* <div className="mb-6">
         <div className="bg-white p-4 shadow rounded-lg">
           <p className="text-lg font-medium text-gray-900">
             Nombre de zones responsables: {responsibleZones}
           </p>
         </div>
-      </div>
+      </div> */}
 
       {/* Data table */}
       <DataTable

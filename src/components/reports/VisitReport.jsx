@@ -17,103 +17,73 @@ const VisitReport = ({ dateRange }) => {
     const fetchReportData = async () => {
       setLoading(true);
       setError(null);
-      
+
       try {
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
-        // Mock visit data
-        const mockVisitData = [
+        const token = localStorage.getItem("accessToken");
+        const fromDate = dateRange.from || '2025-01-01';
+        const toDate = dateRange.to || '2025-12-01';
+
+        const response = await fetch(
+          `/api/getVisitPerformance/?from=${fromDate}&to=${toDate}`,
           {
-            id: 1,
-            salesPoint: "Mobilis Alger Centre",
-            address: "15 Rue Didouche Mourad, Alger",
-            agent: "Ahmed Boumlik",
-            date: "2025-03-15",
-            time: "09:30",
-            duration: 25,
-            status: "completed",
-            notes: "Visite de routine, tout est en ordre."
-          },
-          {
-            id: 2,
-            salesPoint: "Mobilis Bab Ezzouar",
-            address: "Centre Commercial, Bab Ezzouar, Alger",
-            agent: "Karim Benzarti",
-            date: "2025-03-15",
-            time: "10:45",
-            duration: 20,
-            status: "completed",
-            notes: "Stock vérifié, commande effectuée."
-          },
-          {
-            id: 3,
-            salesPoint: "Mobilis Kouba",
-            address: "12 Rue des Frères, Kouba, Alger",
-            agent: "Leila Bouaziz",
-            date: "2025-03-15",
-            time: "11:30",
-            duration: 15,
-            status: "completed",
-            notes: "Formation du nouveau vendeur."
-          },
-          {
-            id: 4,
-            salesPoint: "Mobilis Blida",
-            address: "5 Boulevard Abdelkader, Blida",
-            agent: "Ahmed Boumlik",
-            date: "2025-03-16",
-            time: "09:15",
-            duration: 30,
-            status: "completed",
-            notes: "Résolution d'un problème technique."
-          },
-          {
-            id: 5,
-            salesPoint: "Mobilis Hydra",
-            address: "45 Rue Mohamed Belouizdad, Hydra, Alger",
-            agent: "Karim Benzarti",
-            date: "2025-03-16",
-            time: "14:00",
-            duration: 22,
-            status: "completed",
-            notes: "Vérification de la conformité."
-          },
-          {
-            id: 6,
-            salesPoint: "Mobilis Oran Centre",
-            address: "23 Boulevard Larbi Ben M'Hidi, Oran",
-            agent: "Sofiane Feghouli",
-            date: "2025-03-17",
-            time: "10:00",
-            duration: 18,
-            status: "completed",
-            notes: "Présentation des nouveaux produits."
-          },
-          {
-            id: 7,
-            salesPoint: "Mobilis Constantine",
-            address: "7 Rue Ben Badis, Constantine",
-            agent: "Leila Bouaziz",
-            date: "2025-03-17",
-            time: "11:45",
-            duration: 25,
-            status: "cancelled",
-            notes: "Visite annulée par le gérant."
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json'
+            }
           }
-        ];
-        
-        // Mock stats data
-        const mockStats = {
-          totalVisits: 2314,
-          averageDuration: 22,
-          completionRate: 94.5,
-          mostVisitedSalesPoint: 'Mobilis Alger Centre',
-          mostVisitsCount: 87
+        );
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch visit data');
+        }
+
+        const data = await response.json();
+
+        if (data.message !== 'success') {
+          throw new Error('API response not successful');
+        }
+
+        // Transform visits to expected format
+        const transformedVisits = (data.details || []).map(visit => ({
+          id: visit.id,
+          salesPoint: visit.pdv || 'N/A',  // your API returns 'pdv' field for point of sale id
+          address: '', // API does not provide address, keep empty or fetch separately
+          agent: visit.user_name || 'Unknown',
+          date: visit.visit_time,
+          time: new Date(visit.visit_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          duration: visit.duration || 0,
+          status: visit.status === 'finished' ? 'completed' : visit.status, // map 'finished' to 'completed'
+          notes: visit.cancel_proof || ''
+        }));
+
+        // Calculate most visited sales point (simple count)
+        const salesPointCount = {};
+        transformedVisits.forEach(v => {
+          salesPointCount[v.salesPoint] = (salesPointCount[v.salesPoint] || 0) + 1;
+        });
+        let mostVisitedSalesPoint = '';
+        let mostVisitsCount = 0;
+        Object.entries(salesPointCount).forEach(([key, count]) => {
+          if (count > mostVisitsCount) {
+            mostVisitsCount = count;
+            mostVisitedSalesPoint = key;
+          }
+        });
+
+        // Calculate completion rate as a percentage
+        // Your API returns finish_rate as count of finished visits, convert to percentage:
+        const completionRate = data.total_visits > 0 ? (data.finish_rate / data.total_visits) * 100 : 0;
+
+        const calculatedStats = {
+          totalVisits: data.total_visits || 0,
+          averageDuration: data.mean_time || 0,
+          completionRate: Math.round(completionRate), // round for display
+          mostVisitedSalesPoint,
+          mostVisitsCount
         };
-        
-        setVisitData(mockVisitData);
-        setStats(mockStats);
+
+        setVisitData(transformedVisits);
+        setStats(calculatedStats);
       } catch (err) {
         setError('Erreur lors du chargement des données');
         console.error(err);
@@ -121,7 +91,7 @@ const VisitReport = ({ dateRange }) => {
         setLoading(false);
       }
     };
-    
+
     fetchReportData();
   }, [dateRange]);
 
@@ -149,22 +119,22 @@ const VisitReport = ({ dateRange }) => {
           Période: du {new Date(dateRange.from).toLocaleDateString()} au {new Date(dateRange.to).toLocaleDateString()}
         </p>
       </div>
-      
+
       {/* Stats overview */}
       <div className="grid grid-cols-1 gap-5 mb-6 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="bg-white overflow-hidden shadow rounded-lg">
+        <div className="bg-white shadow rounded-lg">
           <div className="p-5">
             <div className="flex items-center">
               <div className="flex-shrink-0 bg-green-100 rounded-md p-3">
                 <MapPinIcon className="h-6 w-6 text-green-600" />
               </div>
-              <div className="ml-5 w-0 flex-1">
+              <div className="ml-5 flex-1 min-w-0">
                 <dl>
-                  <dt className="text-sm font-medium text-gray-500 truncate">
+                  <dt className="text-xs font-medium text-gray-500 truncate">
                     Total des Visites
                   </dt>
                   <dd className="flex items-baseline">
-                    <div className="text-2xl font-semibold text-gray-900">
+                    <div className="text-xl font-semibold text-gray-900">
                       {stats.totalVisits}
                     </div>
                   </dd>
@@ -173,20 +143,20 @@ const VisitReport = ({ dateRange }) => {
             </div>
           </div>
         </div>
-        
-        <div className="bg-white overflow-hidden shadow rounded-lg">
+
+        <div className="bg-white shadow rounded-lg">
           <div className="p-5">
             <div className="flex items-center">
               <div className="flex-shrink-0 bg-blue-100 rounded-md p-3">
                 <ClockIcon className="h-6 w-6 text-blue-600" />
               </div>
-              <div className="ml-5 w-0 flex-1">
+              <div className="ml-5 flex-1 min-w-0">
                 <dl>
-                  <dt className="text-sm font-medium text-gray-500 truncate">
+                  <dt className="text-xs font-medium text-gray-500 truncate">
                     Durée Moyenne
                   </dt>
                   <dd className="flex items-baseline">
-                    <div className="text-2xl font-semibold text-gray-900">
+                    <div className="text-xl font-semibold text-gray-900">
                       {stats.averageDuration} min
                     </div>
                   </dd>
@@ -195,20 +165,20 @@ const VisitReport = ({ dateRange }) => {
             </div>
           </div>
         </div>
-        
-        <div className="bg-white overflow-hidden shadow rounded-lg">
+
+        <div className="bg-white shadow rounded-lg">
           <div className="p-5">
             <div className="flex items-center">
               <div className="flex-shrink-0 bg-purple-100 rounded-md p-3">
                 <UserIcon className="h-6 w-6 text-purple-600" />
               </div>
-              <div className="ml-5 w-0 flex-1">
+              <div className="ml-5 flex-1 min-w-0">
                 <dl>
-                  <dt className="text-sm font-medium text-gray-500 truncate">
+                  <dt className="text-xs font-medium text-gray-500 truncate">
                     Taux de Réalisation
                   </dt>
                   <dd className="flex items-baseline">
-                    <div className="text-2xl font-semibold text-gray-900">
+                    <div className="text-xl font-semibold text-gray-900">
                       {stats.completionRate}%
                     </div>
                   </dd>
@@ -218,7 +188,7 @@ const VisitReport = ({ dateRange }) => {
           </div>
         </div>
       </div>
-      
+
       {/* Visit details table */}
       <div className="bg-white shadow overflow-hidden sm:rounded-lg">
         <div className="px-4 py-5 border-b border-gray-200 sm:px-6">
@@ -247,7 +217,7 @@ const VisitReport = ({ dateRange }) => {
                 </th>
               </tr>
             </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="fabricant-white divide-y divide-gray-200">
               {visitData.map((visit) => (
                 <tr key={visit.id}>
                   <td className="px-6 py-4 whitespace-nowrap">
@@ -273,14 +243,14 @@ const VisitReport = ({ dateRange }) => {
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                      visit.status === 'completed' 
-                        ? 'bg-green-100 text-green-800' 
-                        : visit.status === 'cancelled' 
+                      visit.status === 'completed'
+                        ? 'bg-green-100 text-green-800'
+                        : visit.status === 'cancelled'
                         ? 'bg-red-100 text-red-800'
                         : 'bg-yellow-100 text-yellow-800'
                     }`}>
-                      {visit.status === 'completed' ? 'Terminée' : 
-                       visit.status === 'cancelled' ? 'Annulée' : 'En attente'}
+                      {visit.status === 'completed' ? 'Terminée' :
+                        visit.status === 'cancelled' ? 'Annulée' : 'En attente'}
                     </span>
                   </td>
                 </tr>

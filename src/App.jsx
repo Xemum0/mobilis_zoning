@@ -42,26 +42,27 @@ import ProspectionPage from "./pages/prospection/ProspectionPage";
 import ProspectionDetailPage from "./pages/prospection/ProspectionDetailPage";
 import SettingsPage from "./pages/settings/SettingsPage";
 import ErrorPage from "./pages/ErrorPage";
+import PlanningPage from "./pages/planing/PlanningPage";
 
 function App() {
   // In App.jsx
 
   // Admin token
-  // const adminToken =
-  //   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwibmFtZSI6IkFkbWluIFVzZXIiLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwicGVybWlzc2lvbnMiOlsiYWxsIl0sImV4cCI6MTc0ODI5ODMzNH0.XdofdzSYDIj8282xGROPhL_1A34UDfX3VHpeVEkOBQA";
+  const adminToken =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwibmFtZSI6IkFkbWluIFVzZXIiLCJlbWFpbCI6ImFkbWluQGV4YW1wbGUuY29tIiwicm9sZSI6ImFkbWluIiwicGVybWlzc2lvbnMiOlsiYWxsIl0sImV4cCI6MTc0ODI5ODMzNH0.XdofdzSYDIj8282xGROPhL_1A34UDfX3VHpeVEkOBQA";
 
-  // // Manager token
-  // const managerToken =
-  //   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwibmFtZSI6Ik1hbmFnZXIgVXNlciIsImVtYWlsIjoibWFuYWdlckBleGFtcGxlLmNvbSIsInJvbGUiOiJtYW5hZ2VyIiwicGVybWlzc2lvbnMiOlsibWFuYWdlX2N2aSIsIm1hbmFnZV96b25lcyJdLCJleHAiOjE3NDgyOTgzMzR9.XdofdzSYDIj8282xGROPhL_1A34UDfX3VHpeVEkOBQA";
+  // Manager token
+  const managerToken =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwibmFtZSI6Ik1hbmFnZXIgVXNlciIsImVtYWlsIjoibWFuYWdlckBleGFtcGxlLmNvbSIsInJvbGUiOiJtYW5hZ2VyIiwicGVybWlzc2lvbnMiOlsibWFuYWdlX2N2aSIsIm1hbmFnZV96b25lcyJdLCJleHAiOjE3NDgyOTgzMzR9.XdofdzSYDIj8282xGROPhL_1A34UDfX3VHpeVEkOBQA";
 
-  // // Supervisor token
-  // const supervisorToken =
-  //   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwibmFtZSI6IlN1cGVydmlzb3IgVXNlciIsImVtYWlsIjoic3VwZXJ2aXNvckBleGFtcGxlLmNvbSIsInJvbGUiOiJzdXBlcnZpc29yIiwicGVybWlzc2lvbnMiOlsidmlld19yZXBvcnRzIl0sImV4cCI6MTc0ODI5ODMzNH0.XdofdzSYDIj8282xGROPhL_1A34UDfX3VHpeVEkOBQA";
+  // Supervisor token
+  const supervisorToken =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwibmFtZSI6IlN1cGVydmlzb3IgVXNlciIsImVtYWlsIjoic3VwZXJ2aXNvckBleGFtcGxlLmNvbSIsInJvbGUiOiJzdXBlcnZpc29yIiwicGVybWlzc2lvbnMiOlsidmlld19yZXBvcnRzIl0sImV4cCI6MTc0ODI5ODMzNH0.XdofdzSYDIj8282xGROPhL_1A34UDfX3VHpeVEkOBQA";
 
-  // // Change this line to test different roles
-  // localStorage.setItem("token", managerToken); // Try with different tokens
+  // Change this line to test different roles
+  // localStorage.setItem("token", adminToken); // Try with different tokens
 
-  // // Update authState to match
+  // Update authState to match
   // localStorage.setItem(
   //   "authState",
   //   JSON.stringify({
@@ -99,6 +100,17 @@ function App() {
                 element={
                   <Suspense fallback={<Loading />}>
                     <DashboardPage />
+                  </Suspense>
+                }
+              />
+
+
+              {/* Planning Route */}
+              <Route
+                path="planning"
+                element={
+                  <Suspense fallback={<Loading />}>
+                    <PlanningPage />
                   </Suspense>
                 }
               />

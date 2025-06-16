@@ -9,21 +9,20 @@ export const AuthProvider = ({ children }) => {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("accessToken");
 
     if (token) {
       try {
         // Check if token is expired
         const decodedToken = jwtDecode(token);
         const currentTime = Date.now() / 1000;
-
         if (decodedToken.exp < currentTime) {
           // Token expired, log user out
           logout();
         } else {
           // Token valid, set user
           setCurrentUser({
-            id: decodedToken.sub,
+            id: decodedToken.user_id,
             name: decodedToken.name,
             email: decodedToken.email,
             role: decodedToken.role,
@@ -44,17 +43,13 @@ export const AuthProvider = ({ children }) => {
     setError(null);
 
     try {
-      // Here you would make an API call to authenticate
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/login`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ email, password }),
-        }
-      );
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/login/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, password }),
+      });
 
       const data = await response.json();
 
@@ -62,16 +57,16 @@ export const AuthProvider = ({ children }) => {
         throw new Error(data.message || "Authentication failed");
       }
 
-      // Store token in localStorage
-      localStorage.setItem("token", data.token);
+      // Store access and refresh tokens
+      localStorage.setItem("accessToken", data.tokens.access);
+      localStorage.setItem("refreshToken", data.tokens.refresh);
 
-      // Decode token to get user info
-      const decodedToken = jwtDecode(data.token);
+      // Decode access token to get user info
+      const decodedToken = jwtDecode(data.tokens.access);
 
       setCurrentUser({
-        id: decodedToken.sub,
-        name: decodedToken.name,
-        email: decodedToken.email,
+        id: decodedToken.user_id ,
+        email: email,
         role: decodedToken.role,
         permissions: decodedToken.permissions || [],
       });
@@ -84,9 +79,9 @@ export const AuthProvider = ({ children }) => {
       setLoading(false);
     }
   };
-
+  
   const logout = () => {
-    localStorage.removeItem("token");
+    localStorage.removeItem("accessToken");
     setCurrentUser(null);
   };
 
@@ -103,10 +98,6 @@ export const AuthProvider = ({ children }) => {
     return currentUser?.role === "manager";
   };
 
-  const isSupervisor = () => {
-    return currentUser?.role === "supervisor";
-  };
-
   const value = {
     currentUser,
     loading,
@@ -115,8 +106,7 @@ export const AuthProvider = ({ children }) => {
     logout,
     hasPermission,
     isAdmin,
-    isManager,
-    isSupervisor,
+    isManager
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

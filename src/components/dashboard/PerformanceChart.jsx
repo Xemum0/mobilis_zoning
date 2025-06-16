@@ -1,3 +1,4 @@
+// src/components/dashboard/PerformanceChart.jsx
 import { useEffect, useRef } from 'react';
 import Chart from 'chart.js/auto';
 

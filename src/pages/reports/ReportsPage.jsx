@@ -53,18 +53,18 @@ const ReportsPage = () => {
       description: 'Analyse de la couverture par zone géographique',
       icon: TableCellsIcon 
     },
-    { 
-      id: 'cvi', 
-      name: 'Activité des Commerciaux', 
-      description: 'Détail par commercial itinérant',
-      icon: UserGroupIcon 
-    },
-    { 
-      id: 'time', 
-      name: 'Temps de Visite', 
-      description: 'Analyse du temps passé chez les clients',
-      icon: ClockIcon 
-    }
+    // { 
+    //   id: 'cvi', 
+    //   name: 'Activité des Commerciaux', 
+    //   description: 'Détail par commercial itinérant',
+    //   icon: UserGroupIcon 
+    // },
+    // { 
+    //   id: 'time', 
+    //   name: 'Temps de Visite', 
+    //   description: 'Analyse du temps passé chez les clients',
+    //   icon: ClockIcon 
+    // }
   ];
 
   const handleDateChange = (e) => {
@@ -140,7 +140,7 @@ const ReportsPage = () => {
             </div>
           </Card>
           
-          <Card title="Période" className="mt-4">
+          {/* <Card title="Période" className="mt-4">
             <div className="space-y-4 mt-2">
               <div>
                 <label htmlFor="from" className="block text-sm font-medium text-gray-700">
@@ -213,7 +213,7 @@ const ReportsPage = () => {
                 </button>
               </div>
             </div>
-          </Card>
+          </Card> */}
         </div>
         
         {/* Report content */}
